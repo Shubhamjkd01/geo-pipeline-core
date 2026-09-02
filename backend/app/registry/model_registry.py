@@ -140,12 +140,17 @@ class ModelRegistry:
         return list(self._models.values())
 
     async def check_all_health(self) -> Dict[str, Any]:
-        """Check health across all registered model adapters/runtimes."""
+        """Check health across all registered model adapters in parallel."""
+        tasks = []
+        model_ids = list(self._adapters.keys())
+        for model_id in model_ids:
+            tasks.append(self._adapters[model_id].health_check())
+
+        results = await asyncio.gather(*tasks, return_exceptions=True)
         health_results = {}
-        for model_id, adapter in self._adapters.items():
-            try:
-                status = await adapter.health_check()
-                health_results[model_id] = status
-            except Exception as exc:
-                health_results[model_id] = {"status": "error", "error": str(exc)}
+        for model_id, res in zip(model_ids, results):
+            if isinstance(res, Exception):
+                health_results[model_id] = {"status": "error", "error": str(res)}
+            else:
+                health_results[model_id] = res
         return health_results

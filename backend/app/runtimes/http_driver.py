@@ -205,7 +205,7 @@ class HttpRuntimeDriver(BaseRuntimeDriver):
 
         headers = self._get_auth_headers()
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
+            async with httpx.AsyncClient(timeout=2.5) as client:
                 res = await client.get(target_url, headers=headers)
                 is_healthy = (res.status_code in (200, 206))
                 return {
