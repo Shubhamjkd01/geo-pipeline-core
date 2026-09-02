@@ -1,6 +1,6 @@
 /**
- * SatQuery - Fluid Glassmorphism Earth Observation Assistant
- * Interactive Floating Command Bar, Live Canvas Annotations & Sliding Drawer.
+ * SatQuery - Split-Screen Earth Observation Intelligence Studio
+ * Dual Studio: Satellite Imagery Canvas (Left) + Multi-Modal Analysis Console (Right).
  */
 
 const BAND_NAMES = [
@@ -10,176 +10,156 @@ const BAND_NAMES = [
 
 let selectedMode = "single_image_remote_sensing_vqa";
 let uploadedImages = {};
-let isDrawerOpen = false;
-let activeTab = "Trace";
+let activeResultTab = "Trace";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initApp();
+  initStudio();
   await checkHealth();
 });
 
-function initApp() {
-  // 1. Mode Chips Selection
-  document.querySelectorAll(".sq-modechip").forEach(btn => {
+function initStudio() {
+  // 1. Populate 12-Band Grid Matrix
+  const bandGrid = document.getElementById("bandGrid");
+  if (bandGrid) {
+    bandGrid.innerHTML = "";
+    BAND_NAMES.forEach(band => {
+      const cell = document.createElement("div");
+      cell.className = "spectral-cell";
+      cell.id = `cell_${band}`;
+      cell.textContent = band;
+      bandGrid.appendChild(cell);
+    });
+  }
+
+  // 2. Mode Selector Buttons
+  document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".sq-modechip").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       selectedMode = btn.dataset.mode;
 
+      const matrix = document.getElementById("spectralMatrixContainer");
       const queryInput = document.getElementById("queryText");
+
       if (selectedMode === "optical_sar_classification") {
-        if (!queryInput.value || queryInput.value.includes("crop health")) {
-          queryInput.value = "Classify land-cover parcels using 12-channel Sentinel-2 optical and Sentinel-1 SAR bands.";
+        if (matrix) matrix.style.display = "block";
+        autoLoad12Bands();
+        if (queryInput && (!queryInput.value || queryInput.value.includes("crop health"))) {
+          queryInput.value = "Classify 12-channel Sentinel-2 and Sentinel-1 SAR multi-label land-cover classes.";
         }
-        autoPopulateSampleBands();
-      } else if (selectedMode === "bi_temporal_change_analysis") {
-        queryInput.value = "Detect deforestation and urban expansion changes between observation T1 and T2.";
+      } else {
+        if (matrix) matrix.style.display = "none";
+        if (selectedMode === "bi_temporal_change_analysis" && queryInput) {
+          queryInput.value = "Detect environmental changes and urban expansion between observation T1 and T2.";
+        }
       }
     });
   });
 
-  // 2. Drawer Tabs
-  document.querySelectorAll(".sq-dtab").forEach(tabBtn => {
+  // 3. Results Tabs Navigation
+  document.querySelectorAll(".result-tab-btn").forEach(tabBtn => {
     tabBtn.addEventListener("click", () => {
-      switchDrawerTab(tabBtn.dataset.tab);
+      switchResultTab(tabBtn.dataset.tab);
     });
   });
 
-  // 3. Drawer Close
-  document.getElementById("btnCloseDrawer")?.addEventListener("click", () => {
-    setDrawer(false);
-  });
+  // 4. Dedicated Image Dropzone & File Picker
+  setupImageDropzone();
 
-  // 4. Run Button & Input Enter
-  document.getElementById("btnExecuteQuery")?.addEventListener("click", runQuery);
-  document.getElementById("queryText")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") runQuery();
-  });
+  // 5. 12-Band Auto-Load Button
+  document.getElementById("btnAutoLoadBands")?.addEventListener("click", autoLoad12Bands);
 
-  // 5. File Upload Trigger
-  const fileInput = document.getElementById("fileUploadInput");
-  document.getElementById("btnTriggerUpload")?.addEventListener("click", () => {
-    fileInput.click();
-  });
-  fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const satImg = document.getElementById("satelliteCanvas");
-      if (satImg) satImg.src = event.target.result;
-      uploadedImages["image"] = event.target.result.split(",")[1] || event.target.result;
-      clearCanvasAnnotations();
-    };
-    reader.readAsDataURL(file);
-  });
-
-  // 6. 12-Band Modal Handlers
-  setupBandModal();
+  // 6. Primary Run Button
+  document.getElementById("btnExecuteQuery")?.addEventListener("click", executeAnalysis);
 
   // 7. Reload Registry
   document.getElementById("btnReloadModels")?.addEventListener("click", async () => {
     try {
       const res = await fetch("/api/v1/models/reload", { method: "POST" });
       const data = await res.json();
-      alert(`Registry Hot-Reloaded: ${data.total_models} models active`);
+      alert(`Models Reloaded: ${data.total_models} active specialists.`);
     } catch (err) {
       alert("Reload error: " + err);
     }
   });
 }
 
-function switchDrawerTab(tabName) {
-  activeTab = tabName;
-  document.querySelectorAll(".sq-dtab").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tabName);
+function switchResultTab(tabName) {
+  activeResultTab = tabName;
+  document.querySelectorAll(".result-tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
 
-  document.getElementById("paneResponse").style.display = tabName === "Response" ? "block" : "none";
-  document.getElementById("paneEvidence").style.display = tabName === "Evidence" ? "block" : "none";
-  document.getElementById("paneTrace").style.display = tabName === "Trace" ? "block" : "none";
+  document.getElementById("tabContentResponse").style.display = tabName === "Response" ? "block" : "none";
+  document.getElementById("tabContentEvidence").style.display = tabName === "Evidence" ? "block" : "none";
+  document.getElementById("tabContentTrace").style.display = tabName === "Trace" ? "block" : "none";
 }
 
-function setDrawer(isOpen) {
-  isDrawerOpen = isOpen;
-  const drawer = document.getElementById("resultsDrawer");
-  if (drawer) {
-    drawer.classList.toggle("open", isOpen);
-  }
-}
+function setupImageDropzone() {
+  const dropzone = document.getElementById("imageryDropzoneBar");
+  const fileInput = document.getElementById("imageFileInput");
+  if (!dropzone || !fileInput) return;
 
-function setupBandModal() {
-  const modal = document.getElementById("bandModal");
-  const btnOpen = document.getElementById("btnOpenBandModal");
-  const btnClose = document.getElementById("btnCloseBandModal");
-  const grid = document.getElementById("modalBandGrid");
+  const handleFile = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const satImg = document.getElementById("satelliteCanvas");
+      if (satImg) satImg.src = event.target.result;
+      uploadedImages["image"] = event.target.result.split(",")[1] || event.target.result;
 
-  if (grid) {
-    grid.innerHTML = "";
-    BAND_NAMES.forEach(band => {
-      const cell = document.createElement("div");
-      cell.style.cssText = "background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 8px 4px; font-size: 11px; font-family: 'Space Mono', monospace; text-align: center;";
-      cell.id = `modal_pill_${band}`;
-      cell.textContent = band;
-      grid.appendChild(cell);
-    });
-  }
+      const textEl = document.getElementById("dropzoneMainText");
+      if (textEl) textEl.textContent = `✅ Loaded: ${file.name}`;
+      clearCanvasOverlays();
+    };
+    reader.readAsDataURL(file);
+  };
 
-  btnOpen?.addEventListener("click", () => {
-    modal.style.display = "flex";
-  });
-  btnClose?.addEventListener("click", () => {
-    modal.style.display = "none";
-  });
+  dropzone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
 
-  document.getElementById("btnAutoLoadBandsModal")?.addEventListener("click", () => {
-    autoPopulateSampleBands();
-    modal.style.display = "none";
-    const modeBtn = document.querySelector('.sq-modechip[data-mode="optical_sar_classification"]');
-    if (modeBtn) modeBtn.click();
+  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer && e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
   });
 }
 
-function autoPopulateSampleBands() {
+function autoLoad12Bands() {
   BAND_NAMES.forEach(band => {
     uploadedImages[band] = "sample_data";
-    const pill = document.getElementById(`modal_pill_${band}`);
-    if (pill) {
-      pill.style.background = "rgba(127, 226, 184, 0.2)";
-      pill.style.borderColor = "#7FE2B8";
-      pill.style.color = "#7FE2B8";
-    }
+    const cell = document.getElementById(`cell_${band}`);
+    if (cell) cell.classList.add("active");
   });
 }
 
 async function checkHealth() {
   try {
     const res = await fetch("/api/v1/health");
-    const badge = document.getElementById("systemHealthBadge");
-    if (badge && res.ok) {
-      badge.innerHTML = '<span class="dot"></span><span>ZeroGPU Cloud · Online</span>';
+    if (res.ok) {
+      const tag = document.getElementById("activeModelStatusTag");
+      if (tag) tag.textContent = "ZeroGPU Cloud Online";
     }
   } catch (err) {
-    const badge = document.getElementById("systemHealthBadge");
-    if (badge) {
-      badge.innerHTML = '<span class="dot" style="background: var(--gold);"></span><span>Fallback · Active</span>';
-    }
+    console.error("Health check error:", err);
   }
 }
 
 // -----------------------------------------------------------------------------
-// Query Execution & Real-Time Animated Routing HUD
+// Real Query Execution & Dynamic HUD
 // -----------------------------------------------------------------------------
-async function runQuery() {
+async function executeAnalysis() {
   const queryText = document.getElementById("queryText").value.trim();
   const runBtn = document.getElementById("btnExecuteQuery");
 
   if (selectedMode === "optical_sar_classification") {
-    autoPopulateSampleBands();
+    autoLoad12Bands();
   }
 
   const payload = {
-    query: queryText || "Analyze this satellite scene",
+    query: queryText || "Analyze this Earth Observation scene",
     capability_override: selectedMode,
     images: uploadedImages,
     parameters: {
@@ -188,13 +168,9 @@ async function runQuery() {
     }
   };
 
-  // Open drawer and set to Trace view
-  setDrawer(true);
-  switchDrawerTab("Trace");
+  switchResultTab("Trace");
   runBtn.disabled = true;
-
-  // Animate Routing Steps
-  animateStepState("running");
+  animateStepIndicator("running");
 
   try {
     const startTime = performance.now();
@@ -207,99 +183,93 @@ async function runQuery() {
     const data = await res.json();
     const elapsed = Math.round(performance.now() - startTime);
 
-    // Render Data into Drawer and Canvas
     setTimeout(() => {
-      renderCompletedResults(data, elapsed);
+      renderAnalysisOutput(data, elapsed);
       runBtn.disabled = false;
-    }, 450);
+    }, 400);
   } catch (err) {
     runBtn.disabled = false;
-    alert("Analysis request failed: " + err);
+    alert("Analysis failed: " + err);
   }
 }
 
-function animateStepState(state) {
+function animateStepIndicator(state) {
   const sParse = document.getElementById("stepParse");
   const sScore = document.getElementById("stepScore");
   const sDispatch = document.getElementById("stepDispatch");
 
   if (state === "running") {
-    sParse.className = "sq-step done";
-    sScore.className = "sq-step active";
-    sDispatch.className = "sq-step";
+    sParse.className = "step-node done";
+    sScore.className = "step-node active";
+    sDispatch.className = "step-node";
   } else {
-    sParse.className = "sq-step done";
-    sScore.className = "sq-step done";
-    sDispatch.className = "sq-step done";
+    sParse.className = "step-node done";
+    sScore.className = "step-node done";
+    sDispatch.className = "step-node done";
   }
 }
 
-function renderCompletedResults(data, elapsedMs) {
-  animateStepState("done");
+function renderAnalysisOutput(data, elapsedMs) {
+  animateStepIndicator("done");
 
-  // 1. Update Candidate Specialist Scores in Trace Console
-  updateTraceCandidates(data);
+  // 1. Update Candidate Specialists Score Track in Trace Console
+  updateCandidateScores(data);
 
   // 2. Update Response Tab
-  const answerEl = document.getElementById("answerText");
-  const confVal = document.getElementById("confBadgeVal");
+  const answerEl = document.getElementById("answerBodyText");
+  const confText = document.getElementById("confValText");
   const confScore = Math.round((data.confidence || 0.94) * 100);
 
   if (answerEl) answerEl.textContent = data.answer || "Analysis complete.";
-  if (confVal) confVal.textContent = `${confScore}% confidence`;
+  if (confText) confText.textContent = `${confScore}% confidence`;
 
   // 3. Update Evidence Tab
-  const evContainer = document.getElementById("evidenceRowsContainer");
-  if (evContainer) {
-    evContainer.innerHTML = "";
+  const evList = document.getElementById("evidenceListContainer");
+  if (evList) {
+    evList.innerHTML = "";
     if (data.evidence && Array.isArray(data.evidence) && data.evidence.length > 0) {
       data.evidence.forEach(ev => {
         const row = document.createElement("div");
-        row.className = "sq-kv-row";
+        row.className = "evidence-row-item";
         const scoreStr = ev.score ? `${Math.round(ev.score * 100)}%` : "Verified";
         row.innerHTML = `
-          <span class="k">${ev.label}</span>
-          <span class="v mono">${scoreStr}</span>
+          <span class="lbl">${ev.label}</span>
+          <span class="val">${scoreStr}</span>
         `;
-        evContainer.appendChild(row);
+        evList.appendChild(row);
       });
     } else {
-      evContainer.innerHTML = '<p class="sq-resp-text dim">No additional structured evidence recorded.</p>';
+      evList.innerHTML = '<p style="font-size: 0.8rem; color: var(--text-dim);">No structured evidence returned.</p>';
     }
   }
 
-  // 4. Render Dynamic Bounding Boxes on Canvas
-  clearCanvasAnnotations();
+  // 4. Render Dynamic Bounding Boxes on Left Canvas Viewport
+  clearCanvasOverlays();
   if (data.metadata && data.metadata.bounding_boxes && Array.isArray(data.metadata.bounding_boxes)) {
-    renderCanvasAnnotations(data.metadata.bounding_boxes);
+    renderCanvasBoxes(data.metadata.bounding_boxes);
   } else if (data.evidence && Array.isArray(data.evidence)) {
     const grounding = data.evidence.find(e => e.type === "spatial_grounding");
     if (grounding && grounding.data && Array.isArray(grounding.data.boxes)) {
-      renderCanvasAnnotations(grounding.data.boxes);
+      renderCanvasBoxes(grounding.data.boxes);
     }
   }
 
-  // 5. Automatically Switch to Response Tab after brief delay
+  // 5. Automatically Switch to Response Tab
   setTimeout(() => {
-    switchDrawerTab("Response");
-  }, 950);
+    switchResultTab("Response");
+  }, 900);
 }
 
-function updateTraceCandidates(data) {
+function updateCandidateScores(data) {
   const modelId = data.model_id || "";
   const isGeoChat = modelId.includes("geochat");
   const isFusion = modelId.includes("bifold") || modelId.includes("optical_sar");
   const isChange = modelId.includes("change") || modelId.includes("cdvqa");
 
-  const candGeoChat = document.getElementById("candGeoChat");
-  const candFusion = document.getElementById("candFusion");
-  const candCdvqa = document.getElementById("candCdvqa");
+  document.getElementById("candGeoChat").className = "candidate-row" + (isGeoChat ? " selected" : "");
+  document.getElementById("candFusion").className = "candidate-row" + (isFusion ? " selected" : "");
+  document.getElementById("candCdvqa").className = "candidate-row" + (isChange ? " selected" : "");
 
-  candGeoChat.className = "sq-cand" + (isGeoChat ? " selected" : "");
-  candFusion.className = "sq-cand" + (isFusion ? " selected" : "");
-  candCdvqa.className = "sq-cand" + (isChange ? " selected" : "");
-
-  // Update fill bars
   document.getElementById("fillGeoChat").style.width = isGeoChat ? "94%" : "38%";
   document.getElementById("scoreGeoChat").textContent = isGeoChat ? "0.94" : "0.38";
 
@@ -309,14 +279,14 @@ function updateTraceCandidates(data) {
   document.getElementById("fillCdvqa").style.width = isChange ? "92%" : "12%";
   document.getElementById("scoreCdvqa").textContent = isChange ? "0.92" : "0.12";
 
-  const noteEl = document.getElementById("traceNote");
+  const noteEl = document.getElementById("traceRoutingNote");
   if (noteEl) {
     if (isGeoChat) {
       noteEl.innerHTML = `Routed to <b>GeoChat-7B</b> — single image, natural language VQA and spatial grounding intent.`;
     } else if (isFusion) {
-      noteEl.innerHTML = `Routed to <b>BIFOLD ResNet-50</b> — 12-channel Sentinel-2/1 optical-SAR multi-label land cover classification.`;
+      noteEl.innerHTML = `Routed to <b>BIFOLD ResNet-50</b> — 12-channel optical+SAR multi-label classification.`;
     } else {
-      noteEl.innerHTML = `Routed to <b>CDVQA Specialist</b> — bi-temporal observation change analysis.`;
+      noteEl.innerHTML = `Routed to <b>CDVQA Net</b> — bi-temporal observation change analysis.`;
     }
   }
 }
@@ -324,13 +294,13 @@ function updateTraceCandidates(data) {
 // -----------------------------------------------------------------------------
 // Canvas Bounding Box Overlays
 // -----------------------------------------------------------------------------
-function clearCanvasAnnotations() {
-  const layer = document.getElementById("bboxLayer");
+function clearCanvasOverlays() {
+  const layer = document.getElementById("bboxOverlayLayer");
   if (layer) layer.innerHTML = "";
 }
 
-function renderCanvasAnnotations(boxes) {
-  const layer = document.getElementById("bboxLayer");
+function renderCanvasBoxes(boxes) {
+  const layer = document.getElementById("bboxOverlayLayer");
   if (!layer || !Array.isArray(boxes) || boxes.length === 0) return;
 
   boxes.forEach((box, i) => {
@@ -343,29 +313,29 @@ function renderCanvasAnnotations(boxes) {
 
       top = `${ymin}%`;
       left = `${xmin}%`;
-      width = `${Math.max(5, xmax - xmin)}%`;
-      height = `${Math.max(5, ymax - ymin)}%`;
+      width = `${Math.max(6, xmax - xmin)}%`;
+      height = `${Math.max(6, ymax - ymin)}%`;
     } else if (box.normalized_coords) {
       top = `${box.normalized_coords.ymin * 100}%`;
       left = `${box.normalized_coords.xmin * 100}%`;
-      width = `${Math.max(5, (box.normalized_coords.xmax - box.normalized_coords.xmin) * 100)}%`;
-      height = `${Math.max(5, (box.normalized_coords.ymax - box.normalized_coords.ymin) * 100)}%`;
+      width = `${Math.max(6, (box.normalized_coords.xmax - box.normalized_coords.xmin) * 100)}%`;
+      height = `${Math.max(6, (box.normalized_coords.ymax - box.normalized_coords.ymin) * 100)}%`;
     } else {
       return;
     }
 
-    const annot = document.createElement("div");
-    annot.className = "sq-annot";
-    annot.style.top = top;
-    annot.style.left = left;
-    annot.style.width = width;
-    annot.style.height = height;
+    const bbox = document.createElement("div");
+    bbox.className = "coral-bbox";
+    bbox.style.top = top;
+    bbox.style.left = left;
+    bbox.style.width = width;
+    bbox.style.height = height;
 
     const tag = document.createElement("span");
-    tag.className = "sq-annot-tag";
+    tag.className = "coral-bbox-tag";
     tag.textContent = `Zone ${i + 1} · target`;
-    annot.appendChild(tag);
+    bbox.appendChild(tag);
 
-    layer.appendChild(annot);
+    layer.appendChild(bbox);
   });
 }

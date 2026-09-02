@@ -3,30 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SatQuery - Agentic Earth Observation Assistant</title>
-  <link rel="stylesheet" href="/css/style.css?v=6.0">
+  <title>SatQuery - Earth Observation Intelligence Studio</title>
+  <link rel="stylesheet" href="/css/style.css?v=7.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="sq-stage">
-    <!-- Full-Screen Satellite Imagery Background -->
-    <div class="sq-scene">
-      <img id="satelliteCanvas" src="/static/data/sample_test_data/realistic_satellite_scene.png" alt="Satellite Scene">
-    </div>
-    <div class="sq-vignette"></div>
-
-    <!-- Dynamic Bounding Box Annotations Layer -->
-    <div class="sq-annot-layer" id="bboxLayer">
-      <!-- Dynamically generated bounding boxes appear here -->
-    </div>
-
-    <!-- Top Navigation Bar -->
-    <div class="sq-top">
-      <div class="sq-brand glass-dark">
-        <div class="sq-brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <div class="studio-container">
+    <!-- Top Studio Header -->
+    <header class="studio-navbar">
+      <div class="studio-brand">
+        <div class="brand-icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M13 7 9 3 5 7l4 4"></path>
             <path d="m17 11 4 4-4 4-4-4"></path>
             <path d="m8 12 4 4 6-6-4-4Z"></path>
@@ -34,242 +23,234 @@
             <path d="M9 21a6 6 0 0 0-6-6"></path>
           </svg>
         </div>
-        <div class="sq-brand-txt">
-          <b>SatQuery</b>
-          <span>Agentic earth-observation assistant</span>
+        <div class="brand-titles">
+          <h1>SatQuery</h1>
+          <p>Model-Agnostic Earth Observation Intelligence Platform</p>
         </div>
       </div>
 
-      <div class="sq-telemetry">
-        <div class="sq-tel-chip glass-dark" id="systemHealthBadge">
-          <span class="dot"></span>
+      <div class="studio-telemetry">
+        <div class="tel-badge">
+          <span class="tel-dot"></span>
           <span>ZeroGPU Cloud · Online</span>
         </div>
-        <button class="sq-tel-chip glass-dark" id="btnReloadModels" style="cursor: pointer; border: none;">
-          <span>🔄 Reload Registry</span>
+        <button class="btn-reload-mini" id="btnReloadModels">
+          🔄 Reload Models
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Left Tool Rail -->
-    <div class="sq-rail glass-dark">
-      <button class="active" title="Zoom View">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          <line x1="11" y1="8" x2="11" y2="14"></line>
-          <line x1="8" y1="11" x2="14" y2="11"></line>
-        </svg>
-      </button>
-      <button title="Grid Toggle" id="btnToggleGrid">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="3" y1="9" x2="21" y2="9"></line>
-          <line x1="3" y1="15" x2="21" y2="15"></line>
-          <line x1="9" y1="3" x2="9" y2="21"></line>
-          <line x1="15" y1="3" x2="15" y2="21"></line>
-        </svg>
-      </button>
-      <button title="12-Band Fusion Studio" id="btnOpenBandModal">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-          <polyline points="2 17 12 22 22 17"></polyline>
-          <polyline points="2 12 12 17 22 12"></polyline>
-        </svg>
-      </button>
-    </div>
-
-    <!-- Bottom Left Coordinates -->
-    <div class="sq-coords glass-dark mono">28.6142°N, 77.2093°E</div>
-
-    <!-- Bottom Floating Command Bar -->
-    <div class="sq-cmdwrap">
-      <div class="sq-cmdbar glass-dark">
-        <div class="sq-modechips">
-          <button class="sq-modechip active" data-mode="single_image_remote_sensing_vqa" title="Single image (VQA)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Main 50/50 Dual Studio Split -->
+    <main class="studio-split-grid">
+      <!-- LEFT HALF: Satellite Imagery & Spatial Annotations Canvas -->
+      <section class="studio-card">
+        <div class="card-title-bar">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span>Single</span>
-          </button>
-          <button class="sq-modechip" data-mode="optical_sar_classification" title="Optical + SAR Fusion">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            Satellite Scene Viewport
+          </h2>
+          <span id="imageResolutionTag">Sentinel-2 / 10m Ground Sample</span>
+        </div>
+
+        <!-- Interactive Viewport -->
+        <div class="viewer-viewport" id="viewportContainer">
+          <!-- Top Floating Tool Bar -->
+          <div class="viewer-top-tools">
+            <button class="viewer-tool-btn" id="btnZoomFit" title="Fit Scene">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <span>Fit</span>
+            </button>
+            <button class="viewer-tool-btn" id="btnToggleGrid" title="Toggle Coordinate Grid">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+              <span>Grid</span>
+            </button>
+          </div>
+
+          <!-- Bottom Coordinate Stamp -->
+          <div class="viewer-coords-pill mono">
+            28.6142°N, 77.2093°E
+          </div>
+
+          <!-- Image & Overlay Canvas -->
+          <div class="canvas-image-wrapper" id="canvasImageWrapper">
+            <img id="satelliteCanvas" src="/static/data/sample_test_data/realistic_satellite_scene.png" alt="Satellite Imagery Viewport">
+            <div class="overlay-layer" id="bboxOverlayLayer">
+              <!-- Coral Bounding Boxes render dynamically here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Image Drag & Drop Bar -->
+        <div class="imagery-dropzone-bar" id="imageryDropzoneBar">
+          <input type="file" id="imageFileInput" accept="image/*,.tif,.tiff" style="display:none;">
+          <span class="dropzone-icon">📁</span>
+          <div class="dropzone-text-block">
+            <p id="dropzoneMainText">Click or Drag & Drop Satellite Imagery Here</p>
+            <small>Supports GeoTIFF, PNG, JPEG (Sentinel-2, LISS-4, Landsat)</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT HALF: Intelligence Studio & Analysis Console -->
+      <section class="studio-card">
+        <div class="card-title-bar">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
               <polyline points="2 12 12 17 22 12"></polyline>
             </svg>
-            <span>12-Band</span>
+            Intelligence & Analysis Studio
+          </h2>
+          <span id="activeModelStatusTag">Auto-Routing Active</span>
+        </div>
+
+        <!-- Mode Selector Switcher -->
+        <div class="mode-selector-group">
+          <button class="mode-btn active" data-mode="single_image_remote_sensing_vqa">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            <span>Single (VQA)</span>
           </button>
-          <button class="sq-modechip" data-mode="bi_temporal_change_analysis" title="Bi-temporal Change">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="6" y1="3" x2="6" y2="15"></line>
-              <circle cx="18" cy="6" r="3"></circle>
-              <circle cx="6" cy="18" r="3"></circle>
-              <path d="M18 9a9 9 0 0 1-9 9"></path>
-            </svg>
-            <span>Change</span>
+          <button class="mode-btn" data-mode="optical_sar_classification">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline></svg>
+            <span>12-Band (S2/S1)</span>
+          </button>
+          <button class="mode-btn" data-mode="bi_temporal_change_analysis">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg>
+            <span>Bi-Temporal (Change)</span>
           </button>
         </div>
 
-        <input
-          class="sq-cmd-input"
-          id="queryText"
-          value="Assess crop health and flag stressed vegetation zones in this scene."
-          placeholder="Ask something about this scene…"
-        />
+        <!-- Query Input Field -->
+        <div class="query-box-group">
+          <textarea
+            class="query-input-field"
+            id="queryText"
+            placeholder="Ask something about this satellite scene (e.g. assess crop health, detect urban industrial units)..."
+          >Assess crop health and flag stressed vegetation zones in this scene.</textarea>
+        </div>
 
-        <input type="file" id="fileUploadInput" accept="image/*,.tif,.tiff" style="display:none;">
-        <button class="sq-cmd-icon-btn" id="btnTriggerUpload" title="Attach Satellite Imagery">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-          </svg>
-        </button>
+        <!-- 12-Band Spectral Matrix (Visible when 12-Band mode is selected) -->
+        <div class="spectral-matrix-container" id="spectralMatrixContainer" style="display:none;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim);">12 S2/S1 CO-REGISTERED SPECTRAL BANDS</span>
+            <button type="button" class="btn-reload-mini" id="btnAutoLoadBands" style="color: var(--mint); border-color: var(--mint);">
+              ✨ Auto-Load 12 Bands
+            </button>
+          </div>
+          <div class="spectral-grid" id="bandGrid">
+            <!-- 12 band badges -->
+          </div>
+        </div>
 
-        <button class="sq-cmd-run" id="btnExecuteQuery" title="Execute Query">
+        <!-- Execute Analysis Button -->
+        <button class="btn-run-analysis" id="btnExecuteQuery">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="19" x2="12" y2="5"></line>
             <polyline points="5 12 12 5 19 12"></polyline>
           </svg>
+          <span>Run Agentic Remote Sensing Analysis</span>
         </button>
-      </div>
-      <div class="sq-cmd-hint">Controller auto-routes your query to GeoChat, sensor fusion, or change detection</div>
-    </div>
 
-    <!-- Sliding Glass Drawer -->
-    <div class="sq-drawer" id="resultsDrawer">
-      <div class="sq-drawer-head">
-        <h2>Analysis</h2>
-        <button class="sq-drawer-close" id="btnCloseDrawer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="sq-drawer-tabs">
-        <button class="sq-dtab" data-tab="Response">Response</button>
-        <button class="sq-dtab" data-tab="Evidence">Evidence</button>
-        <button class="sq-dtab active" data-tab="Trace">Trace</button>
-      </div>
-
-      <div class="sq-drawer-body">
-        <!-- Tab: Response -->
-        <div class="tab-pane" id="paneResponse" style="display:none;">
-          <div class="sq-conf-badge" id="confBadge">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span id="confBadgeVal">94% confidence</span>
+        <!-- Results Studio: Response, Evidence, Routing Trace -->
+        <div class="results-studio-card">
+          <div class="results-tab-header">
+            <button class="result-tab-btn" data-tab="Response">Response</button>
+            <button class="result-tab-btn" data-tab="Evidence">Evidence</button>
+            <button class="result-tab-btn active" data-tab="Trace">Trace Routing</button>
           </div>
-          <p class="sq-resp-text" id="answerText">
-            Ask a question in the bar below and run it to see the response here.
-          </p>
-        </div>
 
-        <!-- Tab: Evidence -->
-        <div class="tab-pane" id="paneEvidence" style="display:none;">
-          <div id="evidenceRowsContainer">
-            <p class="sq-resp-text dim">Structured evidence appears here once an analysis has run.</p>
-          </div>
-        </div>
+          <div class="result-tab-content">
+            <!-- Tab 1: Response -->
+            <div id="tabContentResponse" style="display:none;">
+              <div class="confidence-pill" id="confPill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span id="confValText">94% confidence</span>
+              </div>
+              <p class="response-text" id="answerBodyText">
+                Submit an analysis request to view the neural specialist synthesis here.
+              </p>
+            </div>
 
-        <!-- Tab: Trace -->
-        <div class="tab-pane" id="paneTrace">
-          <div class="sq-console">
-            <div class="sq-steps">
-              <div class="sq-step done" id="stepParse">
-                <div class="sq-step-dot">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </div>
-                <span>Parse</span>
-              </div>
-              <div class="sq-step-line"></div>
-              <div class="sq-step done" id="stepScore">
-                <div class="sq-step-dot">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </div>
-                <span>Score</span>
-              </div>
-              <div class="sq-step-line"></div>
-              <div class="sq-step active" id="stepDispatch">
-                <div class="sq-step-dot">3</div>
-                <span>Dispatch</span>
+            <!-- Tab 2: Evidence -->
+            <div id="tabContentEvidence" style="display:none;">
+              <div class="evidence-rows" id="evidenceListContainer">
+                <p style="font-size: 0.8rem; color: var(--text-dim);">Structured multi-sensor evidence appears here once analyzed.</p>
               </div>
             </div>
 
-            <!-- Specialist Candidates Score Tracks -->
-            <div id="candidatesList">
-              <div class="sq-cand selected" id="candGeoChat">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E8B84B" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <div>
-                  <div class="sq-cand-name">GeoChat <span>— Visual Q&A</span></div>
-                  <div class="sq-cand-model mono">MBZUAI/GeoChat-7B</div>
+            <!-- Tab 3: Trace Routing Console -->
+            <div id="tabContentTrace">
+              <div class="trace-console">
+                <div class="trace-step-indicator">
+                  <div class="step-node done" id="stepParse">
+                    <div class="step-circle">✓</div>
+                    <span>Parse</span>
+                  </div>
+                  <div class="step-connector"></div>
+                  <div class="step-node done" id="stepScore">
+                    <div class="step-circle">✓</div>
+                    <span>Score</span>
+                  </div>
+                  <div class="step-connector"></div>
+                  <div class="step-node active" id="stepDispatch">
+                    <div class="step-circle">3</div>
+                    <span>Dispatch</span>
+                  </div>
                 </div>
-                <div>
-                  <div class="sq-cand-score mono" id="scoreGeoChat">0.94</div>
-                  <div class="sq-track"><div class="sq-fill" id="fillGeoChat" style="width: 94%;"></div></div>
+
+                <!-- Candidate Specialists -->
+                <div id="candidatesList">
+                  <div class="candidate-row selected" id="candGeoChat">
+                    <div>
+                      <div class="candidate-name">GeoChat-7B <span>(Visual Q&A)</span></div>
+                      <div class="candidate-model">MBZUAI/GeoChat-7B</div>
+                    </div>
+                    <div class="candidate-score-block">
+                      <div class="candidate-score" id="scoreGeoChat">0.94</div>
+                      <div class="candidate-track"><div class="candidate-fill" id="fillGeoChat" style="width: 94%;"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="candidate-row" id="candFusion">
+                    <div>
+                      <div class="candidate-name">BIFOLD ResNet-50 <span>(Optical+SAR)</span></div>
+                      <div class="candidate-model">BIFOLD-BigEarthNetv2-0</div>
+                    </div>
+                    <div class="candidate-score-block">
+                      <div class="candidate-score" id="scoreFusion">0.41</div>
+                      <div class="candidate-track"><div class="candidate-fill" id="fillFusion" style="width: 41%;"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="candidate-row" id="candCdvqa">
+                    <div>
+                      <div class="candidate-name">CDVQA Net <span>(Bi-Temporal Change)</span></div>
+                      <div class="candidate-model">Bi-Temporal Transformer</div>
+                    </div>
+                    <div class="candidate-score-block">
+                      <div class="candidate-score" id="scoreCdvqa">0.12</div>
+                      <div class="candidate-track"><div class="candidate-fill" id="fillCdvqa" style="width: 12%;"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="trace-routing-note" id="traceRoutingNote">
+                  Routed to <b>GeoChat-7B</b> — single image, natural language VQA and spatial grounding intent.
                 </div>
               </div>
-
-              <div class="sq-cand" id="candFusion">
-                <span></span>
-                <div>
-                  <div class="sq-cand-name">Sensor Fusion <span>— Optical–SAR</span></div>
-                  <div class="sq-cand-model mono">BIFOLD ResNet-50</div>
-                </div>
-                <div>
-                  <div class="sq-cand-score mono" id="scoreFusion">0.41</div>
-                  <div class="sq-track"><div class="sq-fill" id="fillFusion" style="width: 41%;"></div></div>
-                </div>
-              </div>
-
-              <div class="sq-cand" id="candCdvqa">
-                <span></span>
-                <div>
-                  <div class="sq-cand-name">CDVQA <span>— Bi-temporal change</span></div>
-                  <div class="sq-cand-model mono">Change-detection net</div>
-                </div>
-                <div>
-                  <div class="sq-cand-score mono" id="scoreCdvqa">0.12</div>
-                  <div class="sq-track"><div class="sq-fill" id="fillCdvqa" style="width: 12%;"></div></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="sq-trace-note" id="traceNote">
-              Routed to <b>GeoChat-7B</b> — single image, agriculture/vegetation intent.
             </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- 12-Band Spectral Fusion Modal -->
-    <div class="sq-modal-overlay" id="bandModal" style="display:none;">
-      <div class="sq-modal">
-        <div class="sq-modal-head">
-          <h3>12-Band Optical & SAR Co-Registered Channels</h3>
-          <button class="sq-drawer-close" id="btnCloseBandModal">✕</button>
-        </div>
-        <p style="font-size: 12px; color: var(--dark-text-dim); margin-bottom: 12px;">
-          Sentinel-2 (B02–B8A) Optical + Sentinel-1 (VH, VV) SAR Polarimetric Bands.
-        </p>
-        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px;" id="modalBandGrid">
-          <!-- Band badges -->
-        </div>
-        <div style="display: flex; gap: 8px; justify-content: flex-end;">
-          <button class="sq-dtab active" id="btnAutoLoadBandsModal" style="padding: 6px 12px; background: rgba(232, 184, 75, 0.15); border: 1px solid var(--gold); color: var(--gold); border-radius: 6px;">
-            ✨ Auto-Load 12 Bands
-          </button>
-        </div>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
   <!-- Application Logic -->
-  <script src="/js/app.js?v=6.0"></script>
+  <script src="/js/app.js?v=7.0"></script>
 </body>
 </html>
