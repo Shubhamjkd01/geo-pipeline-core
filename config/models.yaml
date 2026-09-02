@@ -1,0 +1,124 @@
+version: "2.0"
+
+# ==============================================================================
+# SatQuery Dynamic Model Registry
+# ==============================================================================
+
+settings:
+  default_timeout_seconds: 30
+  enable_automatic_fallbacks: true
+  max_fallback_depth: 2
+
+models:
+  # ============================================================================
+  # Capability: optical_sar_classification (Specialist 1)
+  # ============================================================================
+  - id: "optical_sar_bifold_v0_1_1"
+    display_name: "reBEN BIFOLD ResNet-50 Baseline (Live HF Space)"
+    version: "0.1.1"
+    capability: "optical_sar_classification"
+    adapter_class: "backend.app.specialists.optical_sar.OpticalSarAdapter"
+    enabled: true
+    priority: 100
+    fallback_model_id: "optical_sar_mock_fallback"
+    checkpoint:
+      source: "huggingface"
+      id: "BIFOLD-BigEarthNetv2-0/resnet50-all-v0.1.1"
+      revision: "main"
+    runtime:
+      type: "http"
+      endpoint: "${BIFOLD_SERVICE_URL:-https://shubham0328an-satquery-bifold-service.hf.space}"
+      health_endpoint: "${BIFOLD_HEALTH_URL:-https://shubham0328an-satquery-bifold-service.hf.space}"
+      timeout_seconds: 45
+    metadata:
+      architecture: "ResNet-50 (12-Channel S2/S1)"
+      validation_score: "72.5% Micro-F1 (BigEarthNet)"
+      input_bands: ["B02", "B03", "B04", "B08", "B05", "B06", "B07", "B11", "B12", "B8A", "VH", "VV"]
+      num_classes: 19
+
+  - id: "optical_sar_mock_fallback"
+    display_name: "Optical + SAR Simulation Fallback"
+    version: "1.0.0"
+    capability: "optical_sar_classification"
+    adapter_class: "backend.app.specialists.mock_fallback.MockFallbackAdapter"
+    enabled: true
+    priority: 10
+    fallback_model_id: null
+    checkpoint:
+      source: "synthetic"
+      id: "mock_optical_sar"
+    runtime:
+      type: "local_python"
+    metadata:
+      purpose: "Offline development, testing, and remote worker outage fallback"
+
+  # ============================================================================
+  # Capability: single_image_remote_sensing_vqa (Specialist 2)
+  # ============================================================================
+  - id: "rs_vqa_geochat_7b"
+    display_name: "MBZUAI GeoChat-7B Remote VLM (Live HF Space)"
+    version: "1.0.0"
+    capability: "single_image_remote_sensing_vqa"
+    adapter_class: "backend.app.specialists.rs_vqa.RemoteSensingVqaAdapter"
+    enabled: true
+    priority: 100
+    fallback_model_id: "rs_vqa_mock_fallback"
+    checkpoint:
+      source: "huggingface"
+      id: "MBZUAI/geochat-7b"
+      revision: "main"
+    runtime:
+      type: "http"
+      endpoint: "${GEOCHAT_SERVICE_URL:-https://shubham0328an-satquery-geochat-service.hf.space}"
+      health_endpoint: "${GEOCHAT_HEALTH_URL:-https://shubham0328an-satquery-geochat-service.hf.space}"
+      timeout_seconds: 45
+    metadata:
+      architecture: "LLaVA-GeoChat-7B"
+
+  - id: "rs_vqa_mock_fallback"
+    display_name: "Remote Sensing VQA Simulation Fallback"
+    version: "1.0.0"
+    capability: "single_image_remote_sensing_vqa"
+    adapter_class: "backend.app.specialists.mock_fallback.MockFallbackAdapter"
+    enabled: true
+    priority: 10
+    fallback_model_id: null
+    checkpoint:
+      source: "synthetic"
+      id: "mock_rs_vqa"
+    runtime:
+      type: "local_python"
+
+  # ============================================================================
+  # Capability: bi_temporal_change_analysis (Specialist 3)
+  # ============================================================================
+  - id: "change_analysis_cdvqa_v1"
+    display_name: "Bi-Temporal CDVQA Specialist"
+    version: "0.1.0"
+    capability: "bi_temporal_change_analysis"
+    adapter_class: "backend.app.specialists.change_analysis.ChangeAnalysisAdapter"
+    enabled: true
+    priority: 100
+    fallback_model_id: "change_analysis_mock_fallback"
+    checkpoint:
+      source: "remote_endpoint"
+      id: "cdvqa_bitemporal_v1"
+    runtime:
+      type: "http"
+      endpoint: "${CDVQA_SERVICE_URL:-http://localhost:8003/change_vqa}"
+      health_endpoint: "${CDVQA_HEALTH_URL:-http://localhost:8003/health}"
+      timeout_seconds: 30
+
+  - id: "change_analysis_mock_fallback"
+    display_name: "Change Analysis Simulation Fallback"
+    version: "1.0.0"
+    capability: "bi_temporal_change_analysis"
+    adapter_class: "backend.app.specialists.mock_fallback.MockFallbackAdapter"
+    enabled: true
+    priority: 10
+    fallback_model_id: null
+    checkpoint:
+      source: "synthetic"
+      id: "mock_change_analysis"
+    runtime:
+      type: "local_python"

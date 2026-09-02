@@ -1,0 +1,30 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Testing & Caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Sensitive Environment Variables
+.env
+
+# Temporary clone directories from HF deployment tools
+deploy_hf/_tmp_*/
+deploy_hf/_tmp_space_clone/
+deploy_hf/_tmp_geochat_clone/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

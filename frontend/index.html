@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SatQuery - Agentic Satellite Analysis Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo-icon">🛰️</div>
+        <div>
+          <h1>SatQuery</h1>
+          <span class="tagline">Model-Agnostic Remote Sensing Intelligence</span>
+        </div>
+      </div>
+      <div class="nav-status">
+        <div class="badge memory-badge">
+          <span class="dot green"></span> Local RAM: Safe (&lt;300MB)
+        </div>
+        <div class="badge" id="systemHealthBadge">
+          <span class="dot yellow"></span> Checking Services...
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnReloadModels" title="Hot-reload models.yaml without restarting">
+          🔄 Reload Models
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Query & Modality Input Workspace -->
+      <section class="card input-card">
+        <div class="card-header">
+          <h2>1. Query & Input Modality</h2>
+          <span class="badge" id="activeCapabilityBadge">Auto-Route Intent</span>
+        </div>
+
+        <!-- Capability & Model Selector -->
+        <div class="form-group">
+          <label for="capabilitySelect">Task Capability:</label>
+          <select id="capabilitySelect" class="form-control">
+            <option value="">✨ Auto-Detect from Query & Imagery</option>
+          </select>
+        </div>
+
+        <div class="form-group model-inspector" id="modelInspectorBox">
+          <div class="inspector-header">
+            <span>Active Specialist Model:</span>
+            <span class="model-name" id="inspectorModelName">Loading...</span>
+          </div>
+          <div class="inspector-meta" id="inspectorModelMeta">Runtime: Remote GPU | Version: 1.0.0</div>
+        </div>
+
+        <!-- Query Text Area -->
+        <div class="form-group">
+          <label for="queryText">Natural Language Remote Sensing Question / Instruction:</label>
+          <textarea id="queryText" class="form-control" rows="3" placeholder="e.g., 'Use optical and SAR bands to identify urban built-up and water bodies' or 'Detect changes between T1 and T2'"></textarea>
+        </div>
+
+        <!-- Input Modality Tabs -->
+        <div class="tab-container">
+          <div class="tab-header">
+            <button class="tab-btn active" data-tab="tab-vqa">Single Image (VQA)</button>
+            <button class="tab-btn" data-tab="tab-optical-sar">12-Band (Optical+SAR)</button>
+            <button class="tab-btn" data-tab="tab-bitemporal">Dual Images (Change)</button>
+          </div>
+
+          <!-- Tab 1: Single Image VQA -->
+          <div class="tab-pane active" id="tab-vqa">
+            <div class="upload-box" id="singleImageDropzone">
+              <input type="file" id="singleImageInput" accept="image/*" style="display:none;">
+              <div class="upload-placeholder">
+                <span class="upload-icon">📷</span>
+                <p>Click or drag & drop high-resolution satellite scene (RGB)</p>
+                <small>JPEG, PNG, TIFF supported</small>
+              </div>
+              <div class="preview-container" id="singleImagePreview" style="display:none;">
+                <img id="singleImageTag" src="" alt="Preview">
+                <button class="btn-clear" id="btnClearSingleImage">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: 12-Band Optical + SAR -->
+          <div class="tab-pane" id="tab-optical-sar">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <p class="tab-hint" style="margin: 0;">12 Co-Registered S2 (B02–B8A) + S1 (VH, VV) Bands:</p>
+              <button type="button" class="btn btn-outline-primary btn-sm" id="btnLoadSampleBands" style="padding: 4px 10px; font-size: 0.82rem; cursor: pointer; border-radius: 4px; background: rgba(56, 189, 248, 0.1); border: 1px solid #38bdf8; color: #38bdf8;">
+                ✨ Auto-Load Sample 12 Bands
+              </button>
+            </div>
+            <div class="band-grid" id="bandGrid">
+              <!-- Dynamically populated 12 band badges -->
+            </div>
+            <div class="upload-box mt-2" id="multiBandDropzone">
+              <input type="file" id="multiBandInput" multiple accept=".tif,.tiff,image/*" style="display:none;">
+              <div class="upload-placeholder">
+                <span class="upload-icon">📁</span>
+                <p>Drop 12 GeoTIFF Band Files Here</p>
+                <small>B02, B03, B04, B08, B05, B06, B07, B11, B12, B8A, VH, VV</small>
+              </div>
+            </div>
+            <div class="slider-group mt-2">
+              <label>Classification Threshold: <span id="threshVal">0.50</span></label>
+              <input type="range" id="thresholdSlider" min="0.1" max="0.9" step="0.05" value="0.50">
+            </div>
+          </div>
+
+          <!-- Tab 3: Bi-Temporal Change -->
+          <div class="tab-pane" id="tab-bitemporal">
+            <div class="dual-upload-grid">
+              <div class="upload-box" id="t1Dropzone">
+                <input type="file" id="t1Input" accept="image/*,.tif" style="display:none;">
+                <div class="upload-placeholder">
+                  <span class="upload-icon">📅</span>
+                  <p>Observation T1 (Before)</p>
+                </div>
+                <img id="t1Preview" class="dual-preview" style="display:none;" alt="T1">
+              </div>
+              <div class="upload-box" id="t2Dropzone">
+                <input type="file" id="t2Input" accept="image/*,.tif" style="display:none;">
+                <div class="upload-placeholder">
+                  <span class="upload-icon">📅</span>
+                  <p>Observation T2 (After)</p>
+                </div>
+                <img id="t2Preview" class="dual-preview" style="display:none;" alt="T2">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button class="btn btn-primary btn-block mt-3" id="btnExecuteQuery">
+          🚀 Run Agentic Analysis
+        </button>
+      </section>
+
+      <!-- Right Column: Scientific Answer, Evidence & Execution Trace -->
+      <section class="card output-card">
+        <div class="card-header">
+          <h2>2. Scientific Analysis & Audit Trace</h2>
+          <span class="badge" id="responseStatusBadge">Awaiting Submission</span>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state" id="loadingState" style="display:none;">
+          <div class="spinner"></div>
+          <p id="loadingMsg">Routing query to specialist...</p>
+        </div>
+
+        <!-- Results Container -->
+        <div class="results-container" id="resultsContainer">
+          <!-- Scientific Answer Card -->
+          <div class="answer-card">
+            <div class="answer-header">
+              <span class="answer-label">Scientific Answer:</span>
+              <div class="confidence-pill" id="confidencePill">
+                Confidence: <strong id="confidenceVal">--</strong>
+              </div>
+            </div>
+            <div class="answer-body" id="answerBody">
+              Submit a satellite query or select a preset to view analysis.
+            </div>
+            <div class="answer-footer">
+              <span id="modelUsedFooter">Model: None</span>
+              <span id="latencyFooter">Time: 0ms</span>
+            </div>
+          </div>
+
+          <!-- Multi-factor Confidence Breakdown -->
+          <div class="confidence-breakdown-card mt-3" id="confBreakdownCard" style="display:none;">
+            <h3>🔬 SatQuery Confidence Breakdown</h3>
+            <div class="metric-row">
+              <span>Model Signal:</span>
+              <div class="progress-bar"><div class="fill" id="barModel" style="width: 0%"></div></div>
+              <span id="valModel">0.0</span>
+            </div>
+            <div class="metric-row">
+              <span>Data Quality:</span>
+              <div class="progress-bar"><div class="fill" id="barQuality" style="width: 0%"></div></div>
+              <span id="valQuality">0.0</span>
+            </div>
+            <div class="metric-row">
+              <span>Evidence Grounding:</span>
+              <div class="progress-bar"><div class="fill" id="barGrounding" style="width: 0%"></div></div>
+              <span id="valGrounding">0.0</span>
+            </div>
+            <div class="metric-row">
+              <span>Semantic Consistency:</span>
+              <div class="progress-bar"><div class="fill" id="barConsistency" style="width: 0%"></div></div>
+              <span id="valConsistency">0.0</span>
+            </div>
+          </div>
+
+          <!-- Scientific Evidence Container -->
+          <div class="evidence-card mt-3" id="evidenceCard" style="display:none;">
+            <h3>📊 Structured Scientific Evidence</h3>
+            <div class="evidence-list" id="evidenceList"></div>
+          </div>
+
+          <!-- Execution Trace Timeline Drawer -->
+          <div class="trace-card mt-3">
+            <div class="trace-header">
+              <h3>⏱️ Execution Trace & Audit Log</h3>
+              <button class="btn btn-secondary btn-sm" id="btnToggleTraceJson">View Raw JSON</button>
+            </div>
+            <div class="timeline" id="traceTimeline">
+              <div class="timeline-empty">No trace recorded yet.</div>
+            </div>
+            <pre class="trace-json" id="traceJson" style="display:none;"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js?v=2.1"></script>
+</body>
+</html>

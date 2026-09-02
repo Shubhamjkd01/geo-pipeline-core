@@ -1,0 +1,11 @@
+gradio>=4.20.0
+torch>=2.0.0
+torchvision>=0.15.0
+transformers>=4.37.0
+accelerate>=0.27.0
+bitsandbytes>=0.42.0
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+huggingface_hub>=0.20.0
+numpy>=1.24.0
+pillow>=10.0.0

@@ -1,0 +1,49 @@
+version: "2.0"
+
+# ==============================================================================
+# SatQuery Capability Catalog
+# Capabilities represent domain tasks in remote sensing and earth observation.
+# The Router selects CAPABILITIES, never hardcoded model names.
+# ==============================================================================
+
+capabilities:
+  - id: "optical_sar_classification"
+    display_name: "Optical + SAR Land Cover Classification"
+    description: "Multi-sensor fusion (Sentinel-2 Optical + Sentinel-1 SAR) for multi-label land-cover and land-use mapping."
+    input_modalities:
+      - "multispectral_optical"
+      - "sar_polarization"
+    required_bands:
+      - "B02" # Blue (10m)
+      - "B03" # Green (10m)
+      - "B04" # Red (10m)
+      - "B08" # NIR (10m)
+      - "B05" # RedEdge 1 (20m)
+      - "B06" # RedEdge 2 (20m)
+      - "B07" # RedEdge 3 (20m)
+      - "B11" # SWIR 1 (20m)
+      - "B12" # SWIR 2 (20m)
+      - "B8A" # RedEdge 4 (20m)
+      - "VH"  # Sentinel-1 SAR Cross-pol
+      - "VV"  # Sentinel-1 SAR Co-pol
+    output_type: "multilabel_probabilities"
+    default_classes: 19
+
+  - id: "single_image_remote_sensing_vqa"
+    display_name: "Single-Image RS Visual Question Answering"
+    description: "Visual question answering, object counting, spatial reasoning, and scene understanding on single satellite/aerial scenes."
+    input_modalities:
+      - "optical_rgb"
+      - "high_res_satellite"
+    required_bands: []
+    output_type: "natural_language_reasoning"
+    supports_bounding_boxes: true
+
+  - id: "bi_temporal_change_analysis"
+    display_name: "Bi-Temporal Change Detection & VQA"
+    description: "Quantification of land-use change, disaster damage assessment, and comparative VQA across two temporal observation dates (T1, T2)."
+    input_modalities:
+      - "bitemporal_pair"
+    required_bands: []
+    output_type: "change_narrative_and_mask"
+    requires_temporal_metadata: true
