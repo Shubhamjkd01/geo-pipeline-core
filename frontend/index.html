@@ -3,213 +3,192 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SatQuery - ISRO / NRSC Inspired Earth Observation Mission Control</title>
-  <link rel="stylesheet" href="/css/style.css?v=4.0">
+  <title>SatQuery - Remote Sensing Intelligence Platform</title>
+  <link rel="stylesheet" href="/css/style.css?v=5.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app-container">
-    <!-- ISRO / NRSC Mission Control Top Header -->
-    <header class="isro-header">
-      <div class="isro-brand">
-        <div class="isro-emblem">🛰️</div>
-        <div class="isro-title-block">
-          <h1>
-            SatQuery
-            <span class="badge-org">ISRO / NRSC INSPIRED</span>
-          </h1>
-          <span class="isro-tagline">EARTH OBSERVATION & MULTI-SENSOR INTELLIGENCE GATEWAY</span>
+    <!-- Top Navigation -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-logo">SQ</div>
+        <div class="brand-info">
+          <h1>SatQuery</h1>
+          <p>Model-Agnostic Earth Observation Analysis Platform</p>
         </div>
       </div>
 
-      <!-- Live Mission Telemetry Readouts -->
-      <div class="telemetry-strip">
-        <div class="telemetry-pill">
-          <span class="dot-indicator green"></span>
-          <span>GROUND STATION: <strong style="color: #00e676;">ISTRAC LOCKED</strong></span>
+      <!-- Live Service Status Indicators -->
+      <div class="header-status">
+        <div class="status-badge">
+          <span class="status-indicator online"></span>
+          <span>Gateway: <strong>Active</strong></span>
         </div>
-        <div class="telemetry-pill">
-          <span class="dot-indicator saffron"></span>
-          <span>ORBIT: <strong style="color: var(--isro-saffron);">705 KM SSO</strong></span>
+        <div class="status-badge" id="systemHealthBadge">
+          <span class="status-indicator ready"></span>
+          <span>ZeroGPU Cloud: <strong>Connected</strong></span>
         </div>
-        <div class="telemetry-pill" id="systemHealthBadge">
-          <span class="dot-indicator blue"></span>
-          <span>ZeroGPU CLOUD: <strong style="color: var(--isro-blue);">ONLINE</strong></span>
-        </div>
-        <button class="telemetry-pill" id="btnReloadModels" style="cursor: pointer; background: rgba(255,153,51,0.12); border-color: var(--isro-saffron); color: var(--isro-saffron);">
-          🔄 HOT-RELOAD REGISTRY
+        <button class="btn-secondary" id="btnReloadModels">
+          Reload Registry
         </button>
       </div>
     </header>
 
-    <!-- Main Mission Control Grid -->
-    <main class="mission-grid">
-      <!-- Left Column: Mission Control & Sensor Studio -->
-      <section class="isro-panel">
-        <div class="panel-title-bar">
-          <h2>1. Payload & Query Acquisition</h2>
-          <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--isro-saffron);">MULTI-MODAL SENSOR HUB</span>
+    <!-- Main Workspace Grid -->
+    <main class="workspace-grid">
+      <!-- Left Column: Input Studio -->
+      <section class="panel-card">
+        <div class="panel-heading">
+          <h2>1. Query & Imagery Input</h2>
+          <span>Multi-Sensor Modality</span>
         </div>
 
-        <!-- Capability Intent Selector -->
-        <div class="control-group">
-          <label class="control-label">
-            <span>Analysis Mission Capability</span>
-            <span style="color: var(--text-cyan);">AUTO / OVERRIDE</span>
+        <!-- Capability Selector -->
+        <div class="form-field">
+          <label>
+            <span>Task Capability</span>
+            <span style="font-weight: 400; color: var(--text-muted);">Auto-Routing Active</span>
           </label>
-          <select class="isro-select" id="capabilitySelect">
-            <option value="">✨ Auto-Detect Capability from Imagery & Instruction</option>
+          <select class="form-select" id="capabilitySelect">
+            <option value="">Auto-Detect from Query & Imagery</option>
           </select>
         </div>
 
-        <!-- Scientific Instruction -->
-        <div class="control-group">
-          <label class="control-label">
-            <span>Natural Language Mission Query</span>
-            <span style="color: var(--text-muted);">VLM INSTRUCTION</span>
-          </label>
-          <textarea class="isro-textarea" id="queryText" placeholder="e.g. 'Identify agricultural crop parcels and assess vegetation health index'"></textarea>
-
-          <!-- ISRO Bhuvan Mission Preset Chips -->
-          <div class="isro-presets">
-            <button type="button" class="bhuvan-chip" id="presetAgri">🌾 Bhuvan Agriculture & Crops</button>
-            <button type="button" class="bhuvan-chip" id="presetUrban">🏙️ Smart Cities & Industrial Hubs</button>
-            <button type="button" class="bhuvan-chip" id="presetWater">🌊 Flood Risk & Water Bodies</button>
-            <button type="button" class="bhuvan-chip" id="presetForest">🌲 Forest Canopy & Vegetation</button>
+        <!-- Natural Language Query Input -->
+        <div class="form-field">
+          <label>Analysis Query / Prompt</label>
+          <textarea class="form-textarea" id="queryText" placeholder="Enter remote sensing instruction or question..."></textarea>
+          
+          <!-- Query Suggestion Chips -->
+          <div class="prompt-chips">
+            <button type="button" class="chip-btn" id="chipAgri">Agricultural Land Cover</button>
+            <button type="button" class="chip-btn" id="chipUrban">Urban Fabric & Industrial</button>
+            <button type="button" class="chip-btn" id="chipWater">Water Bodies & Wetlands</button>
+            <button type="button" class="chip-btn" id="chipForest">Forest Canopy</button>
           </div>
         </div>
 
-        <!-- Sensor Modality Studio -->
-        <div class="sensor-studio">
-          <div class="sensor-nav">
-            <button type="button" class="sensor-tab-btn active" data-tab="tab-single">LISS / RGB Scene (VQA)</button>
-            <button type="button" class="sensor-tab-btn" data-tab="tab-optical-sar">12-Band S2 + S1 SAR</button>
-            <button type="button" class="sensor-tab-btn" data-tab="tab-bitemporal">Bi-Temporal T1 / T2</button>
+        <!-- Modality Tabs -->
+        <div class="modality-box">
+          <div class="nav-tabs">
+            <button type="button" class="tab-button active" data-tab="tab-single">Single Image (VQA)</button>
+            <button type="button" class="tab-button" data-tab="tab-optical-sar">12-Band S2 / S1</button>
+            <button type="button" class="tab-button" data-tab="tab-bitemporal">Bi-Temporal (Change)</button>
           </div>
 
-          <!-- Tab 1: Single Scene VQA -->
-          <div class="sensor-pane active" id="tab-single">
-            <div class="isro-dropzone" id="singleImageDropzone">
+          <!-- Tab 1: Single Image VQA -->
+          <div class="tab-content active" id="tab-single">
+            <div class="file-dropzone" id="singleImageDropzone">
               <input type="file" id="singleImageInput" accept="image/*,.tif,.tiff" style="display:none;">
               <div class="upload-placeholder">
-                <span style="font-size: 1.8rem; display: block; margin-bottom: 4px;">🛰️</span>
-                <p style="font-weight: 600; font-size: 0.85rem;">Select or Drop Satellite Imagery Scene</p>
-                <small style="color: var(--text-muted); font-size: 0.72rem;">Supports GeoTIFF, PNG, JPG (LISS-4, Sentinel-2, Landsat)</small>
+                <p>Click or Drop Satellite Scene (RGB / GeoTIFF)</p>
+                <small>PNG, JPEG, GeoTIFF</small>
               </div>
             </div>
           </div>
 
-          <!-- Tab 2: 12-Band Spectral Matrix -->
-          <div class="sensor-pane" id="tab-optical-sar">
+          <!-- Tab 2: 12-Band Multi-Spectral -->
+          <div class="tab-content" id="tab-optical-sar">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span class="control-label" style="margin: 0;">12-Band S2 Optical + S1 C-Band SAR:</span>
-              <button type="button" class="bhuvan-chip" id="btnLoadSampleBands" style="border-color: #00e676; color: #00e676;">
-                ✨ Auto-Load 12 Spectral Bands
+              <span style="font-size: 0.74rem; color: var(--text-secondary); font-weight: 600;">12 Co-Registered S2/S1 Bands:</span>
+              <button type="button" class="chip-btn" id="btnLoadSampleBands" style="color: var(--accent-green);">
+                Load Sample 12 Bands
               </button>
             </div>
-            <div class="spectral-grid" id="bandGrid">
+            <div class="band-grid" id="bandGrid">
               <!-- Dynamically populated 12 band badges -->
             </div>
-            <div class="isro-dropzone mt-2" id="multiBandDropzone">
+            <div class="file-dropzone mt-2" id="multiBandDropzone">
               <input type="file" id="multiBandInput" multiple accept=".tif,.tiff,image/*" style="display:none;">
               <div class="upload-placeholder">
-                <span style="font-size: 1.6rem; display: block;">📁</span>
-                <p style="font-size: 0.82rem; font-weight: 600;">Drop 12 GeoTIFF Co-Registered Band Files</p>
-                <small style="color: var(--text-muted); font-size: 0.7rem;">B02–B8A (Optical) + VH, VV (Polarimetric SAR)</small>
+                <p>Drop 12 Band GeoTIFF Files</p>
+                <small>B02, B03, B04, B08, B05, B06, B07, B11, B12, B8A, VH, VV</small>
               </div>
             </div>
-            <div style="margin-top: 8px;">
-              <label class="control-label">
-                <span>Multi-Label Classification Threshold</span>
-                <strong id="threshVal" style="color: var(--isro-saffron);">0.50</strong>
+            <div style="margin-top: 10px;">
+              <label style="display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 4px;">
+                <span>Classification Threshold</span>
+                <strong id="threshVal" style="color: var(--text-primary);">0.50</strong>
               </label>
-              <input type="range" id="thresholdSlider" min="0.1" max="0.9" step="0.05" value="0.50" style="width: 100%; accent-color: var(--isro-saffron);">
+              <input type="range" id="thresholdSlider" min="0.1" max="0.9" step="0.05" value="0.50" style="width: 100%;">
             </div>
           </div>
 
           <!-- Tab 3: Bi-Temporal Change -->
-          <div class="sensor-pane" id="tab-bitemporal">
+          <div class="tab-content" id="tab-bitemporal">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <div class="isro-dropzone" id="t1Dropzone">
+              <div class="file-dropzone" id="t1Dropzone">
                 <input type="file" id="t1Input" accept="image/*" style="display:none;">
-                <p style="font-size: 0.8rem; font-weight: 600; color: var(--isro-saffron);">T1 Observation (Before)</p>
+                <p style="font-size: 0.78rem;">T1 (Before)</p>
               </div>
-              <div class="isro-dropzone" id="t2Dropzone">
+              <div class="file-dropzone" id="t2Dropzone">
                 <input type="file" id="t2Input" accept="image/*" style="display:none;">
-                <p style="font-size: 0.8rem; font-weight: 600; color: var(--isro-blue);">T2 Observation (After)</p>
+                <p style="font-size: 0.78rem;">T2 (After)</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Mission Execute Button -->
-        <button class="btn-mission-launch" id="btnExecuteQuery">
-          <span>🛰️ EXECUTE SATELLITE MISSION ANALYSIS</span>
+        <!-- Launch Analysis Button -->
+        <button class="btn-primary-action" id="btnExecuteQuery">
+          Run Analysis
         </button>
       </section>
 
-      <!-- Right Column: Satellite Imagery Canvas & Mission Telemetry -->
-      <section class="isro-panel">
-        <div class="panel-title-bar">
-          <h2>2. Spatial Telemetry & Intelligence Canvas</h2>
-          <span class="telemetry-pill" id="responseStatusBadge" style="color: var(--isro-saffron);">MISSION READY</span>
+      <!-- Right Column: Satellite Canvas & Results -->
+      <section class="panel-card">
+        <div class="panel-heading">
+          <h2>2. Analysis Output & Spatial Evidence</h2>
+          <span id="responseStatusBadge">Ready</span>
         </div>
 
-        <!-- ISRO Mission Canvas with Tactical Crosshairs & Saffron SVG Bounding Boxes -->
-        <div class="hud-canvas-container" id="canvasContainer">
-          <div class="hud-canvas-wrapper" id="canvasWrapper">
-            <div class="crosshair-corner corner-tl"></div>
-            <div class="crosshair-corner corner-tr"></div>
-            <div class="crosshair-corner corner-bl"></div>
-            <div class="crosshair-corner corner-br"></div>
-
-            <img id="satelliteCanvas" class="hud-satellite-img" src="/static/data/sample_test_data/realistic_satellite_scene.png" alt="Satellite Scene">
-            <svg id="bboxLayer" class="isro-svg-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-              <!-- Saffron Bounding Boxes will be rendered dynamically -->
+        <!-- Satellite Image & Dynamic Bounding Box Canvas -->
+        <div class="canvas-card" id="canvasContainer">
+          <div class="canvas-inner" id="canvasWrapper">
+            <img id="satelliteCanvas" class="satellite-image-view" src="/static/data/sample_test_data/realistic_satellite_scene.png" alt="Satellite Scene">
+            <svg id="bboxLayer" class="svg-annotation-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+              <!-- Bounding boxes drawn dynamically from real API response -->
             </svg>
           </div>
         </div>
 
-        <!-- ISRO Scientific Diagnostic Card -->
-        <div class="isro-card">
-          <div class="isro-card-header">
-            <span class="isro-card-title">Scientific Interpretation & VLM Synthesis</span>
-            <div class="confidence-gauge" id="confidenceBadge">
-              CONFIDENCE: <strong id="confidenceVal">85.0%</strong>
+        <!-- Scientific Answer Card -->
+        <div class="result-section">
+          <div class="result-header">
+            <span class="result-title">Model Response</span>
+            <div class="confidence-score">
+              Confidence: <span id="confidenceVal">--</span>
             </div>
           </div>
-          <p class="isro-answer-text" id="answerText">
-            Select a Bhuvan Mission Preset or upload an Earth Observation scene to trigger specialist AI analysis.
+          <p class="answer-body" id="answerText">
+            Provide a query and satellite imagery to run analysis.
           </p>
         </div>
 
-        <!-- Ground Truth & Multi-Sensor Evidence -->
-        <div class="isro-card">
-          <span class="isro-card-title">Multi-Sensor Evidence & Feature Extraction</span>
-          <div class="evidence-table" id="evidenceList">
-            <div class="evidence-entry">
-              <span class="tag">🛰️ Payload Sensor Modality</span>
-              <span class="val">Optical + C-Band SAR Active</span>
+        <!-- Structured Evidence List -->
+        <div class="result-section">
+          <span class="result-title">Structured Evidence</span>
+          <div class="evidence-container" id="evidenceList">
+            <div class="evidence-item">
+              <span class="evidence-label">Awaiting submission</span>
+              <span class="evidence-val">--</span>
             </div>
           </div>
         </div>
 
-        <!-- Real-Time Mission Execution Trace Log -->
-        <div class="isro-card">
-          <div class="isro-card-header">
-            <span class="isro-card-title">⏱️ Mission Execution Trace Telemetry</span>
-            <span id="latencyTotal" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--isro-saffron);">-- ms latency</span>
+        <!-- Audit Trace Log -->
+        <div class="result-section">
+          <div class="result-header">
+            <span class="result-title">Execution Trace</span>
+            <span id="latencyTotal" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted);">-- ms</span>
           </div>
-          <div class="trace-log-grid" id="traceTimeline">
-            <div class="trace-item done">
-              <span>#1 PAYLOAD MODALITY VALIDATION</span>
-              <span>0.1 ms</span>
-            </div>
-            <div class="trace-item done">
-              <span>#2 SPECIALIST DISPATCH (HUGGING FACE ZEROGPU)</span>
-              <span>0.2 ms</span>
+          <div class="telemetry-list" id="traceTimeline">
+            <div class="telemetry-row">
+              <span>System Initialized</span>
+              <span>Ready</span>
             </div>
           </div>
         </div>
@@ -218,6 +197,6 @@
   </div>
 
   <!-- Application Logic -->
-  <script src="/js/app.js?v=4.0"></script>
+  <script src="/js/app.js?v=5.0"></script>
 </body>
 </html>

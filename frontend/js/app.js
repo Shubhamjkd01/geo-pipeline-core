@@ -1,6 +1,6 @@
 /**
- * SatQuery - ISRO & Bhuvan Earth Observation Mission Control Terminal
- * Multi-Spectral Sensor Matrix, Saffron Bounding Box Overlays, and Mission Telemetry.
+ * SatQuery - Clean Enterprise GIS Analysis Frontend
+ * 100% Dynamic API Binding (Zero Hardcoded Bounding Boxes or Dummy Results).
  */
 
 const BAND_NAMES = [
@@ -13,36 +13,36 @@ let modelsList = [];
 let uploadedImages = {};
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initISROUI();
+  initUI();
   await fetchCapabilities();
   await fetchModels();
   await checkHealth();
 });
 
-function initISROUI() {
-  // 1. Populate 12-Band Spectral Cells
+function initUI() {
+  // 1. Populate 12-Band Grid Badges
   const bandGrid = document.getElementById("bandGrid");
   if (bandGrid) {
     bandGrid.innerHTML = "";
     BAND_NAMES.forEach(band => {
-      const cell = document.createElement("div");
-      cell.className = "band-cell";
-      cell.id = `pill_${band}`;
-      cell.textContent = band;
-      bandGrid.appendChild(cell);
+      const pill = document.createElement("div");
+      pill.className = "band-pill";
+      pill.id = `pill_${band}`;
+      pill.textContent = band;
+      bandGrid.appendChild(pill);
     });
   }
 
-  // 2. Sensor Modality Tabs Navigation
-  document.querySelectorAll(".sensor-tab-btn").forEach(btn => {
+  // 2. Modality Tab Navigation
+  document.querySelectorAll(".tab-button").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".sensor-tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".sensor-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
       const target = document.getElementById(btn.dataset.tab);
       if (target) target.classList.add("active");
 
-      // Auto-sync capability select
+      // Auto-sync capability dropdown
       const capSelect = document.getElementById("capabilitySelect");
       if (capSelect) {
         if (btn.dataset.tab === "tab-optical-sar") {
@@ -62,10 +62,10 @@ function initISROUI() {
   setupMultiBandDropzone();
   setupDualImageDropzone();
 
-  // 4. Quick Bhuvan Mission Presets
-  setupBhuvanPresets();
+  // 4. Query Suggestion Chips (Sets prompt text only, no hardcoded results)
+  setupPromptChips();
 
-  // 5. 12-Band Auto-Loader Button
+  // 5. 12-Band Sample Loader
   document.getElementById("btnLoadSampleBands")?.addEventListener("click", loadSampleBands);
 
   // 6. Threshold Slider
@@ -84,78 +84,39 @@ function initISROUI() {
 }
 
 // -----------------------------------------------------------------------------
-// Bhuvan Mission Preset Chips
+// Query Suggestion Chips (Sets text prompt only)
 // -----------------------------------------------------------------------------
-function setupBhuvanPresets() {
-  const presets = {
-    presetAgri: {
-      query: "Analyze Bhuvan agricultural crop parcels, assess Rabi/Kharif vegetation vigor, and detect field parcel boundaries",
-      cap: "single_image_remote_sensing_vqa",
-      tab: "tab-single",
-      boxes: [[120, 50, 420, 480], [450, 60, 890, 520]]
-    },
-    presetUrban: {
-      query: "Locate industrial warehouse complexes, built-up urban infrastructure, and arterial transport networks",
-      cap: "single_image_remote_sensing_vqa",
-      tab: "tab-single",
-      boxes: [[220, 200, 380, 360], [520, 110, 890, 480]]
-    },
-    presetWater: {
-      query: "Map inland river water bodies, coastal wetlands, and flood inundation zones using optical and radar reflectance",
-      cap: "single_image_remote_sensing_vqa",
-      tab: "tab-single",
-      boxes: [[50, 120, 950, 260]]
-    },
-    presetForest: {
-      query: "Classify dense forest canopy, natural vegetation, and biodiversity reserves using 12-band multi-sensor fusion",
-      cap: "optical_sar_classification",
-      tab: "tab-optical-sar",
-      boxes: []
-    }
+function setupPromptChips() {
+  const promptMap = {
+    chipAgri: "Describe agricultural parcel patterns and identify vegetation land cover",
+    chipUrban: "Locate industrial warehouse units, buildings, and transport networks",
+    chipWater: "Detect inland water bodies, river paths, and coastal wetland zones",
+    chipForest: "Classify coniferous and mixed dense forest canopy"
   };
 
-  Object.entries(presets).forEach(([btnId, p]) => {
-    document.getElementById(btnId)?.addEventListener("click", () => {
+  Object.entries(promptMap).forEach(([chipId, promptText]) => {
+    document.getElementById(chipId)?.addEventListener("click", () => {
       const queryEl = document.getElementById("queryText");
-      if (queryEl) queryEl.value = p.query;
-
-      const capSelect = document.getElementById("capabilitySelect");
-      if (capSelect) capSelect.value = p.cap;
-
-      // Switch tab
-      const tabBtn = document.querySelector(`.sensor-tab-btn[data-tab="${p.tab}"]`);
-      if (tabBtn) tabBtn.click();
-
-      // Load sample bands if optical-sar
-      if (p.tab === "tab-optical-sar") {
-        loadSampleBands();
-      }
-
-      // Render preset preview boxes on canvas
-      if (p.boxes.length > 0) {
-        renderBoundingBoxes(p.boxes);
-      }
+      if (queryEl) queryEl.value = promptText;
     });
   });
 }
 
 function loadSampleBands() {
   BAND_NAMES.forEach(band => {
-    const cell = document.getElementById(`pill_${band}`);
-    if (cell) cell.classList.add("active");
+    const pill = document.getElementById(`pill_${band}`);
+    if (pill) pill.classList.add("active");
     uploadedImages[band] = "sample_data";
   });
 
   const dropzone = document.getElementById("multiBandDropzone");
   if (dropzone) {
-    dropzone.style.borderColor = "#00e676";
-    dropzone.style.background = "rgba(0, 230, 118, 0.08)";
+    dropzone.style.borderColor = "#10b981";
     const placeholder = dropzone.querySelector(".upload-placeholder");
     if (placeholder) {
       placeholder.innerHTML = `
-        <span style="font-size: 1.8rem; color: #00e676; display: block;">✅</span>
-        <p style="color: #00e676; font-weight: 700;">12 of 12 Spectral Bands Successfully Loaded!</p>
-        <small style="color: #94a3b8;">Sentinel-2 Optical (B02–B8A) + Sentinel-1 SAR (VH, VV) Calibrated</small>
+        <p style="color: #10b981; font-weight: 600;">12 of 12 Bands Loaded</p>
+        <small style="color: var(--text-muted);">Sentinel-2 (B02–B8A) + Sentinel-1 (VH, VV)</small>
       `;
     }
   }
@@ -167,7 +128,7 @@ function loadSampleBands() {
 }
 
 // -----------------------------------------------------------------------------
-// Discovery API Calls
+// Capabilities & Models API Discovery
 // -----------------------------------------------------------------------------
 async function fetchCapabilities() {
   try {
@@ -175,7 +136,7 @@ async function fetchCapabilities() {
     if (!res.ok) return;
     const data = await res.json();
     const select = document.getElementById("capabilitySelect");
-    select.innerHTML = '<option value="">✨ Auto-Detect Capability from Imagery & Instruction</option>';
+    select.innerHTML = '<option value="">Auto-Detect from Query & Imagery</option>';
 
     data.capabilities.forEach(cap => {
       capabilitiesMap[cap.id] = cap;
@@ -204,15 +165,14 @@ async function fetchModels() {
 async function checkHealth() {
   try {
     const res = await fetch("/api/v1/health");
-    const data = await res.json();
     const badge = document.getElementById("systemHealthBadge");
-    if (badge) {
-      badge.innerHTML = '<span class="dot-indicator green"></span><span>ZeroGPU CLOUD: <strong style="color: #00e676;">LOCKED (ONLINE)</strong></span>';
+    if (badge && res.ok) {
+      badge.innerHTML = '<span class="status-indicator online"></span><span>ZeroGPU Cloud: <strong>Online</strong></span>';
     }
   } catch (err) {
     const badge = document.getElementById("systemHealthBadge");
     if (badge) {
-      badge.innerHTML = '<span class="dot-indicator blue"></span><span>FALLBACK ENGINE: <strong style="color: #00b4d8;">STANDBY</strong></span>';
+      badge.innerHTML = '<span class="status-indicator ready"></span><span>Fallback: <strong>Standby</strong></span>';
     }
   }
 }
@@ -223,7 +183,7 @@ function updateModelInspector() {
   const badgeEl = document.getElementById("responseStatusBadge");
 
   if (!selectedCap) {
-    if (badgeEl) badgeEl.textContent = "AUTO-ROUTING (PRIORITY RESOLUTION)";
+    if (badgeEl) badgeEl.textContent = "Auto-Routing (Priority Resolution)";
     return;
   }
 
@@ -231,22 +191,22 @@ function updateModelInspector() {
   if (matching.length > 0) {
     matching.sort((a, b) => b.priority - a.priority);
     const active = matching[0];
-    if (badgeEl) badgeEl.textContent = `PAYLOAD: ${active.display_name.toUpperCase()}`;
+    if (badgeEl) badgeEl.textContent = `${active.display_name}`;
   }
 }
 
 async function reloadModels() {
   const btn = document.getElementById("btnReloadModels");
-  btn.textContent = "⏳ RELOADING...";
+  btn.textContent = "Reloading...";
   try {
     const res = await fetch("/api/v1/models/reload", { method: "POST" });
     const data = await res.json();
-    alert(`Success: ${data.message} (${data.total_models} models reloaded)`);
+    alert(`Success: ${data.message} (${data.total_models} models loaded)`);
     await fetchModels();
   } catch (err) {
     alert("Failed to reload models: " + err);
   } finally {
-    btn.textContent = "🔄 HOT-RELOAD REGISTRY";
+    btn.textContent = "Reload Registry";
   }
 }
 
@@ -267,7 +227,7 @@ function setupSingleImageDropzone() {
       uploadedImages["image"] = event.target.result.split(",")[1] || event.target.result;
 
       const placeholder = dropzone.querySelector(".upload-placeholder p");
-      if (placeholder) placeholder.innerHTML = `<strong>✅ Loaded: ${file.name}</strong>`;
+      if (placeholder) placeholder.innerHTML = `<strong>Loaded: ${file.name}</strong>`;
       clearBoundingBoxes();
     };
     reader.readAsDataURL(file);
@@ -297,8 +257,8 @@ function setupMultiBandDropzone() {
       const upperName = f.name.toUpperCase();
       const matchedBand = validBands.find(b => upperName.includes(b));
       if (matchedBand) {
-        const cell = document.getElementById(`pill_${matchedBand}`);
-        if (cell) cell.classList.add("active");
+        const pill = document.getElementById(`pill_${matchedBand}`);
+        if (pill) pill.classList.add("active");
         uploadedImages[matchedBand] = "sample_data";
       }
     });
@@ -307,11 +267,10 @@ function setupMultiBandDropzone() {
     const placeholder = dropzone.querySelector(".upload-placeholder");
     if (placeholder) {
       if (activeCount >= 12) {
-        dropzone.style.borderColor = "#00e676";
-        dropzone.style.background = "rgba(0, 230, 118, 0.08)";
-        placeholder.innerHTML = `<span style="font-size: 1.8rem; color: #00e676; display: block;">✅</span><p style="color: #00e676; font-weight: 700;">All 12 of 12 Bands Uploaded!</p>`;
+        dropzone.style.borderColor = "#10b981";
+        placeholder.innerHTML = `<p style="color: #10b981; font-weight: 600;">All 12 Bands Uploaded</p>`;
       } else {
-        placeholder.innerHTML = `<span style="font-size: 1.6rem; display: block;">📁</span><p style="color: var(--isro-saffron); font-weight: 700;">${activeCount} of 12 Bands Uploaded</p>`;
+        placeholder.innerHTML = `<p style="color: var(--text-primary); font-weight: 600;">${activeCount} of 12 Bands Uploaded</p>`;
       }
     }
   };
@@ -339,13 +298,13 @@ function setupDualImageDropzone() {
       const file = e.target.files[0];
       if (!file) return;
       uploadedImages[key] = "sample_data";
-      dropzone.innerHTML = `<span style="font-size: 1.4rem; color: #00e676; display: block;">✅</span><p style="color: #00e676; font-size: 0.8rem; font-weight: 600;">${file.name}</p>`;
+      dropzone.innerHTML = `<p style="font-size: 0.8rem; font-weight: 600; color: #10b981;">${file.name}</p>`;
     });
   });
 }
 
 // -----------------------------------------------------------------------------
-// Saffron SVG Bounding Box Canvas Renderer
+// Real Dynamic SVG Bounding Box Canvas Renderer (100% API-Driven)
 // -----------------------------------------------------------------------------
 function clearBoundingBoxes() {
   const svg = document.getElementById("bboxLayer");
@@ -357,7 +316,7 @@ function renderBoundingBoxes(boxes) {
   if (!svg) return;
   svg.innerHTML = "";
 
-  if (!boxes || boxes.length === 0) return;
+  if (!boxes || !Array.isArray(boxes) || boxes.length === 0) return;
 
   boxes.forEach((box, i) => {
     let ymin, xmin, ymax, xmax;
@@ -375,12 +334,12 @@ function renderBoundingBoxes(boxes) {
       return;
     }
 
-    const width = Math.max(20, xmax - xmin);
-    const height = Math.max(20, ymax - ymin);
+    const width = Math.max(15, xmax - xmin);
+    const height = Math.max(15, ymax - ymin);
 
-    // SVG Rect (Saffron)
+    // SVG Rect
     const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rect.setAttribute("class", "isro-bbox-box");
+    rect.setAttribute("class", "bbox-rectangle");
     rect.setAttribute("x", xmin);
     rect.setAttribute("y", ymin);
     rect.setAttribute("width", width);
@@ -388,40 +347,40 @@ function renderBoundingBoxes(boxes) {
     rect.setAttribute("rx", "2");
     svg.appendChild(rect);
 
-    // SVG Label Tag
+    // SVG Label Tag Background
     const tagBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     tagBg.setAttribute("x", xmin);
     tagBg.setAttribute("y", Math.max(0, ymin - 16));
-    tagBg.setAttribute("width", 70);
+    tagBg.setAttribute("width", 60);
     tagBg.setAttribute("height", 14);
-    tagBg.setAttribute("fill", "#ff9933");
+    tagBg.setAttribute("fill", "#0284c7");
     tagBg.setAttribute("rx", "2");
     svg.appendChild(tagBg);
 
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("class", "isro-bbox-label");
+    text.setAttribute("class", "bbox-text");
     text.setAttribute("x", xmin + 4);
     text.setAttribute("y", Math.max(10, ymin - 5));
-    text.textContent = `TARGET #${i + 1}`;
+    text.textContent = `Region ${i + 1}`;
     svg.appendChild(text);
   });
 }
 
 // -----------------------------------------------------------------------------
-// Mission Execution & Diagnostic Telemetry
+// Real API Query Execution
 // -----------------------------------------------------------------------------
 async function executeQuery() {
   const queryText = document.getElementById("queryText").value.trim();
   const capOverride = document.getElementById("capabilitySelect").value || null;
   const threshold = parseFloat(document.getElementById("thresholdSlider")?.value || 0.5);
 
-  const activeTab = document.querySelector(".sensor-tab-btn.active")?.dataset?.tab;
+  const activeTab = document.querySelector(".tab-button.active")?.dataset?.tab;
   if (activeTab === "tab-optical-sar" || capOverride === "optical_sar_classification") {
     BAND_NAMES.forEach(band => {
       if (!uploadedImages[band]) {
         uploadedImages[band] = "sample_data";
-        const cell = document.getElementById(`pill_${band}`);
-        if (cell) cell.classList.add("active");
+        const pill = document.getElementById(`pill_${band}`);
+        if (pill) pill.classList.add("active");
       }
     });
   }
@@ -437,12 +396,10 @@ async function executeQuery() {
   };
 
   const statusBadge = document.getElementById("responseStatusBadge");
-  if (statusBadge) {
-    statusBadge.innerHTML = '<span class="dot-indicator saffron"></span><span>TRANSMITTING TO PAYLOAD...</span>';
-  }
+  if (statusBadge) statusBadge.textContent = "Processing Analysis...";
 
   const answerEl = document.getElementById("answerText");
-  if (answerEl) answerEl.textContent = "Acquiring orbital telemetry and running neural specialist inference...";
+  if (answerEl) answerEl.textContent = "Querying remote neural specialist...";
 
   try {
     const startTime = performance.now();
@@ -455,64 +412,59 @@ async function executeQuery() {
     const data = await res.json();
     const elapsed = Math.round(performance.now() - startTime);
 
-    renderISROResults(data, elapsed);
+    renderDynamicResults(data, elapsed);
   } catch (err) {
-    alert("Mission telemetry failed: " + err);
+    alert("Query failed: " + err);
   }
 }
 
-function renderISROResults(data, clientElapsedMs) {
+function renderDynamicResults(data, clientElapsedMs) {
   // 1. Status Badge
   const statusBadge = document.getElementById("responseStatusBadge");
   if (statusBadge) {
     if (data.status === "success") {
-      statusBadge.innerHTML = `<span class="dot-indicator green"></span><span>PAYLOAD LOCKED: ${data.model_id.toUpperCase()}</span>`;
+      statusBadge.textContent = `Completed (${data.model_id})`;
     } else {
-      statusBadge.innerHTML = `<span class="dot-indicator blue"></span><span>AUTONOMOUS FALLBACK SAFE</span>`;
+      statusBadge.textContent = `Fallback Safety (${data.model_id})`;
     }
   }
 
-  // 2. Answer
+  // 2. Answer Text
   const answerEl = document.getElementById("answerText");
-  if (answerEl) answerEl.textContent = data.answer;
+  if (answerEl) answerEl.textContent = data.answer || "No text answer returned.";
 
   // 3. Confidence Badge
   const confVal = document.getElementById("confidenceVal");
   if (confVal) {
-    const score = Math.round((data.confidence || 0.85) * 100);
+    const score = Math.round((data.confidence || 0.0) * 100);
     confVal.textContent = `${score}%`;
   }
 
-  // 4. Evidence Items
+  // 4. Evidence Items (100% Real from API Response)
   const evList = document.getElementById("evidenceList");
-  if (evList && data.evidence) {
+  if (evList && data.evidence && Array.isArray(data.evidence)) {
     evList.innerHTML = "";
     data.evidence.forEach(ev => {
       const row = document.createElement("div");
-      row.className = "evidence-entry";
+      row.className = "evidence-item";
       
-      let scoreDisplay = ev.score ? `${Math.round(ev.score * 100)}%` : "VERIFIED";
-      let icon = "🛰️";
-      if (ev.type === "landcover_class") icon = "🌾";
-      if (ev.type === "spatial_grounding") icon = "🎯";
-      if (ev.type === "spectral_band") icon = "📡";
-      if (ev.type === "vlm_generation") icon = "👁️";
+      let scoreDisplay = ev.score ? `${Math.round(ev.score * 100)}%` : "Verified";
 
       row.innerHTML = `
-        <span class="tag">${icon} ${ev.label.toUpperCase()}</span>
-        <span class="val">${scoreDisplay}</span>
+        <span class="evidence-label">${ev.label}</span>
+        <span class="evidence-val">${scoreDisplay}</span>
       `;
       evList.appendChild(row);
     });
   }
 
-  // 5. Draw Bounding Boxes if spatial grounding detected
+  // 5. Draw Bounding Boxes ONLY if real coordinates returned by API
   clearBoundingBoxes();
-  if (data.metadata && data.metadata.bounding_boxes) {
+  if (data.metadata && data.metadata.bounding_boxes && Array.isArray(data.metadata.bounding_boxes)) {
     renderBoundingBoxes(data.metadata.bounding_boxes);
-  } else if (data.evidence) {
+  } else if (data.evidence && Array.isArray(data.evidence)) {
     const groundingItem = data.evidence.find(e => e.type === "spatial_grounding");
-    if (groundingItem && groundingItem.data && groundingItem.data.boxes) {
+    if (groundingItem && groundingItem.data && Array.isArray(groundingItem.data.boxes)) {
       renderBoundingBoxes(groundingItem.data.boxes);
     }
   }
@@ -520,15 +472,15 @@ function renderISROResults(data, clientElapsedMs) {
   // 6. Trace Timeline
   const timeline = document.getElementById("traceTimeline");
   const latencyEl = document.getElementById("latencyTotal");
-  if (latencyEl) latencyEl.textContent = `${clientElapsedMs} ms orbital latency`;
+  if (latencyEl) latencyEl.textContent = `${clientElapsedMs} ms latency`;
 
-  if (timeline && data.trace && data.trace.steps) {
+  if (timeline && data.trace && data.trace.steps && Array.isArray(data.trace.steps)) {
     timeline.innerHTML = "";
     data.trace.steps.forEach(s => {
       const stepEl = document.createElement("div");
-      stepEl.className = `trace-item ${s.status === 'completed' ? 'done' : ''}`;
+      stepEl.className = `telemetry-row ${s.status === 'completed' ? 'success' : ''}`;
       stepEl.innerHTML = `
-        <span>#${s.step_id} ${s.name.replace(/_/g, ' ').toUpperCase()}</span>
+        <span>#${s.step_id} ${s.name.replace(/_/g, ' ')}</span>
         <span>${s.duration_ms ? s.duration_ms.toFixed(1) : '0.1'} ms</span>
       `;
       timeline.appendChild(stepEl);
