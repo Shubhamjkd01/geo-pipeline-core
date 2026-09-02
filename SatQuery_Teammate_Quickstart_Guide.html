@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SatQuery - Teammate Quickstart & Operational Guide</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: #1e293b;
+      background: #f8fafc;
+      padding: 32px;
+      line-height: 1.5;
+    }
+    .doc-container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .brand-subtitle {
+      font-size: 13px;
+      color: #64748b;
+    }
+    .badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+    .env-box {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .print-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .print-btn:hover { background: #0369a1; }
+    @media print {
+      body { padding: 0; background: #ffffff; }
+      .doc-container { border: none; box-shadow: none; padding: 0; }
+      .print-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-container">
+    <div class="header">
+      <div>
+        <div class="brand-title">🛰️ SatQuery Platform</div>
+        <div class="brand-subtitle">Teammate Local Setup & Operational Reference Guide</div>
+      </div>
+      <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+
+    <h2>1. Teammate Local Setup Steps (4 Minutes)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>Action</th>
+          <th>Command / Detail</th>
+          <th>Expected Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1</strong></td>
+          <td><strong>Clone Repository</strong></td>
+          <td><code>git clone https://github.com/Shubhamjkd01/geo-pipeline-core.git</code></td>
+          <td>Cloned into local directory</td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td><strong>Install Dependencies</strong></td>
+          <td><code>pip install -r requirements.txt</code></td>
+          <td>Installed packages</td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td><strong>Create .env File</strong></td>
+          <td>Create <code>.env</code> in root folder and paste credentials below</td>
+          <td>Configuration loaded</td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td><strong>Start Platform</strong></td>
+          <td><code>python -m uvicorn backend.app.main:app --reload</code></td>
+          <td>Uvicorn running on port 8000</td>
+        </tr>
+        <tr>
+          <td><strong>5</strong></td>
+          <td><strong>Open UI Studio</strong></td>
+          <td>Navigate to <code>http://localhost:8000</code> in browser</td>
+          <td>50/50 Dual Studio Active</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Complete .env File Content (Copy & Paste)</h2>
+    <div class="env-box">
+SATQUERY_ENV=production
+SATQUERY_PORT=8000
+SATQUERY_HOST=0.0.0.0
+SATQUERY_LOG_LEVEL=INFO
+
+# Hugging Face ZeroGPU Access Token
+HF_TOKEN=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
+
+# Live Remote Specialists (Hosted on Hugging Face Spaces)
+BIFOLD_SERVICE_URL=https://shubham0328an-satquery-bifold-service.hf.space
+BIFOLD_HEALTH_URL=https://shubham0328an-satquery-bifold-service.hf.space
+
+GEOCHAT_SERVICE_URL=https://shubham0328an-satquery-geochat-service.hf.space
+GEOCHAT_HEALTH_URL=https://shubham0328an-satquery-geochat-service.hf.space
+
+CDVQA_SERVICE_URL=http://localhost:8003/change_vqa
+CDVQA_HEALTH_URL=http://localhost:8003/health
+
+ENABLE_AUTOMATIC_FALLBACKS=true
+    </div>
+
+    <h2>3. Capability & Model Testing Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>UI Mode</th>
+          <th>Capability ID</th>
+          <th>Input Type</th>
+          <th>Active Specialist Model</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Single (VQA)</strong></td>
+          <td><code>single_image_remote_sensing_vqa</code></td>
+          <td>1 Satellite Image (RGB)</td>
+          <td><strong>GeoChat-7B</strong> (Live HF Space)</td>
+        </tr>
+        <tr>
+          <td><strong>12-Band</strong></td>
+          <td><code>optical_sar_classification</code></td>
+          <td>12 S2/S1 Bands (or Auto-Load)</td>
+          <td><strong>BIFOLD ResNet-50</strong> (Live HF Space)</td>
+        </tr>
+        <tr>
+          <td><strong>Bi-Temporal</strong></td>
+          <td><code>bi_temporal_change_analysis</code></td>
+          <td>T1 (Before) + T2 (After)</td>
+          <td><strong>CDVQA Simulation Fallback</strong> (Safety Engine)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Quick Verification Commands</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Action</th>
+          <th>Command</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Run All Tests</strong></td>
+          <td><code>python -m pytest tests/</code></td>
+          <td>Runs 23 automated verification tests</td>
+        </tr>
+        <tr>
+          <td><strong>Health Ping</strong></td>
+          <td><code>curl http://localhost:8000/api/v1/health</code></td>
+          <td>Checks gateway and live ZeroGPU spaces status</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

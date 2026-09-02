@@ -1,0 +1,21 @@
+Sheet,Step,Action,Command / Value,Expected Output,Notes
+Setup Guide,1,Clone Repository,git clone https://github.com/Shubhamjkd01/geo-pipeline-core.git,Cloning into 'geo-pipeline-core'...,Requires GitHub access from repo owner
+Setup Guide,2,Navigate to Directory,cd geo-pipeline-core,Working directory updated,-
+Setup Guide,3,Install Dependencies,pip install -r requirements.txt,Successfully installed...,Python 3.10+ recommended
+Setup Guide,4,Add .env File,Create .env in project root with credentials,File created in root,Never commit .env to Git
+Setup Guide,5,Launch Server,python -m uvicorn backend.app.main:app --reload,Uvicorn running on http://0.0.0.0:8000,Gateway uses < 20MB local RAM
+Setup Guide,6,Open Web Studio,Open http://localhost:8000 in browser,50/50 Dual Studio UI loads,Click 'Run Analysis' to test live
+Environment Variables,1,SATQUERY_ENV,production,Gateway environment,Required
+Environment Variables,2,SATQUERY_PORT,8000,Local gateway port,Required
+Environment Variables,3,SATQUERY_HOST,0.0.0.0,Local host interface,Required
+Environment Variables,4,HF_TOKEN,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,ZeroGPU Authenticated Access Token,Required
+Environment Variables,5,BIFOLD_SERVICE_URL,https://shubham0328an-satquery-bifold-service.hf.space,Live Remote BIFOLD ResNet-50 Endpoint,Required
+Environment Variables,6,BIFOLD_HEALTH_URL,https://shubham0328an-satquery-bifold-service.hf.space,BIFOLD Health Ping URL,Required
+Environment Variables,7,GEOCHAT_SERVICE_URL,https://shubham0328an-satquery-geochat-service.hf.space,Live Remote GeoChat-7B VLM Endpoint,Required
+Environment Variables,8,GEOCHAT_HEALTH_URL,https://shubham0328an-satquery-geochat-service.hf.space,GeoChat Health Ping URL,Required
+Environment Variables,9,ENABLE_AUTOMATIC_FALLBACKS,true,Zero-downtime outage safety engine,Required
+Capabilities Matrix,1,Single (VQA),single_image_remote_sensing_vqa,rs_vqa_geochat_7b,1 Satellite Image (RGB)
+Capabilities Matrix,2,12-Band (Optical+SAR),optical_sar_classification,optical_sar_bifold_v0_1_1,12 Co-registered S2/S1 Bands (or Auto-Load)
+Capabilities Matrix,3,Bi-Temporal (Change),bi_temporal_change_analysis,change_analysis_mock_fallback,T1 (Before) + T2 (After) Images
+Verification,1,Run Automated Tests,python -m pytest tests/,23 passed in ~11s,Verifies all contracts & math
+Verification,2,Check Health Endpoint,curl http://localhost:8000/api/v1/health,HTTP 200 OK,Checks gateway & remote HF spaces
