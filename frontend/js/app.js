@@ -1,6 +1,6 @@
 /**
- * SatQuery - Aerospace Earth Observation Command Center Frontend Logic
- * Interactive Bounding Box Overlays, Multi-Band Matrix, and Telemetry Engine.
+ * SatQuery - ISRO & Bhuvan Earth Observation Mission Control Terminal
+ * Multi-Spectral Sensor Matrix, Saffron Bounding Box Overlays, and Mission Telemetry.
  */
 
 const BAND_NAMES = [
@@ -13,31 +13,31 @@ let modelsList = [];
 let uploadedImages = {};
 
 document.addEventListener("DOMContentLoaded", async () => {
-  initUI();
+  initISROUI();
   await fetchCapabilities();
   await fetchModels();
   await checkHealth();
 });
 
-function initUI() {
-  // 1. Initialize 12-Band Grid Matrix
+function initISROUI() {
+  // 1. Populate 12-Band Spectral Cells
   const bandGrid = document.getElementById("bandGrid");
   if (bandGrid) {
     bandGrid.innerHTML = "";
     BAND_NAMES.forEach(band => {
-      const tile = document.createElement("div");
-      tile.className = "band-tile";
-      tile.id = `pill_${band}`;
-      tile.textContent = band;
-      bandGrid.appendChild(tile);
+      const cell = document.createElement("div");
+      cell.className = "band-cell";
+      cell.id = `pill_${band}`;
+      cell.textContent = band;
+      bandGrid.appendChild(cell);
     });
   }
 
-  // 2. Modality Studio Tabs
-  document.querySelectorAll(".studio-tab-btn").forEach(btn => {
+  // 2. Sensor Modality Tabs Navigation
+  document.querySelectorAll(".sensor-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".studio-tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".sensor-tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".sensor-pane").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
       const target = document.getElementById(btn.dataset.tab);
       if (target) target.classList.add("active");
@@ -57,15 +57,15 @@ function initUI() {
     });
   });
 
-  // 3. Dropzones
+  // 3. Dropzones Setup
   setupSingleImageDropzone();
   setupMultiBandDropzone();
   setupDualImageDropzone();
 
-  // 4. Quick Preset Chips
-  setupPresetChips();
+  // 4. Quick Bhuvan Mission Presets
+  setupBhuvanPresets();
 
-  // 5. Sample 12-Band Auto-Loader Button
+  // 5. 12-Band Auto-Loader Button
   document.getElementById("btnLoadSampleBands")?.addEventListener("click", loadSampleBands);
 
   // 6. Threshold Slider
@@ -84,30 +84,30 @@ function initUI() {
 }
 
 // -----------------------------------------------------------------------------
-// Quick Preset Scene Handlers
+// Bhuvan Mission Preset Chips
 // -----------------------------------------------------------------------------
-function setupPresetChips() {
+function setupBhuvanPresets() {
   const presets = {
     presetAgri: {
-      query: "Describe agricultural parcel patterns and identify vegetation health",
+      query: "Analyze Bhuvan agricultural crop parcels, assess Rabi/Kharif vegetation vigor, and detect field parcel boundaries",
       cap: "single_image_remote_sensing_vqa",
       tab: "tab-single",
       boxes: [[120, 50, 420, 480], [450, 60, 890, 520]]
     },
     presetUrban: {
-      query: "Locate industrial warehouse units, buildings, and transport networks",
+      query: "Locate industrial warehouse complexes, built-up urban infrastructure, and arterial transport networks",
       cap: "single_image_remote_sensing_vqa",
       tab: "tab-single",
       boxes: [[220, 200, 380, 360], [520, 110, 890, 480]]
     },
     presetWater: {
-      query: "Detect inland water bodies, river paths, and coastal wetland zones",
+      query: "Map inland river water bodies, coastal wetlands, and flood inundation zones using optical and radar reflectance",
       cap: "single_image_remote_sensing_vqa",
       tab: "tab-single",
       boxes: [[50, 120, 950, 260]]
     },
     presetForest: {
-      query: "Classify coniferous and mixed dense forest canopy",
+      query: "Classify dense forest canopy, natural vegetation, and biodiversity reserves using 12-band multi-sensor fusion",
       cap: "optical_sar_classification",
       tab: "tab-optical-sar",
       boxes: []
@@ -123,7 +123,7 @@ function setupPresetChips() {
       if (capSelect) capSelect.value = p.cap;
 
       // Switch tab
-      const tabBtn = document.querySelector(`.studio-tab-btn[data-tab="${p.tab}"]`);
+      const tabBtn = document.querySelector(`.sensor-tab-btn[data-tab="${p.tab}"]`);
       if (tabBtn) tabBtn.click();
 
       // Load sample bands if optical-sar
@@ -141,21 +141,21 @@ function setupPresetChips() {
 
 function loadSampleBands() {
   BAND_NAMES.forEach(band => {
-    const tile = document.getElementById(`pill_${band}`);
-    if (tile) tile.classList.add("active");
+    const cell = document.getElementById(`pill_${band}`);
+    if (cell) cell.classList.add("active");
     uploadedImages[band] = "sample_data";
   });
 
   const dropzone = document.getElementById("multiBandDropzone");
   if (dropzone) {
-    dropzone.style.borderColor = "#10b981";
-    dropzone.style.background = "rgba(16, 185, 129, 0.08)";
+    dropzone.style.borderColor = "#00e676";
+    dropzone.style.background = "rgba(0, 230, 118, 0.08)";
     const placeholder = dropzone.querySelector(".upload-placeholder");
     if (placeholder) {
       placeholder.innerHTML = `
-        <span class="dropzone-icon" style="color: #10b981;">✅</span>
-        <p style="color: #10b981; font-weight: 700;">12 of 12 Spectral Bands Successfully Loaded!</p>
-        <small style="color: #94a3b8;">Sentinel-2 (B02–B8A) + Sentinel-1 (VH, VV) ready for BIFOLD classification</small>
+        <span style="font-size: 1.8rem; color: #00e676; display: block;">✅</span>
+        <p style="color: #00e676; font-weight: 700;">12 of 12 Spectral Bands Successfully Loaded!</p>
+        <small style="color: #94a3b8;">Sentinel-2 Optical (B02–B8A) + Sentinel-1 SAR (VH, VV) Calibrated</small>
       `;
     }
   }
@@ -167,7 +167,7 @@ function loadSampleBands() {
 }
 
 // -----------------------------------------------------------------------------
-// Capabilities & Models Discovery API
+// Discovery API Calls
 // -----------------------------------------------------------------------------
 async function fetchCapabilities() {
   try {
@@ -175,7 +175,7 @@ async function fetchCapabilities() {
     if (!res.ok) return;
     const data = await res.json();
     const select = document.getElementById("capabilitySelect");
-    select.innerHTML = '<option value="">✨ Auto-Detect Intent from Query & Modality</option>';
+    select.innerHTML = '<option value="">✨ Auto-Detect Capability from Imagery & Instruction</option>';
 
     data.capabilities.forEach(cap => {
       capabilitiesMap[cap.id] = cap;
@@ -207,12 +207,12 @@ async function checkHealth() {
     const data = await res.json();
     const badge = document.getElementById("systemHealthBadge");
     if (badge) {
-      badge.innerHTML = '<span class="status-dot green"></span><span>ZeroGPU Cloud: <strong style="color: #10b981;">Connected</strong></span>';
+      badge.innerHTML = '<span class="dot-indicator green"></span><span>ZeroGPU CLOUD: <strong style="color: #00e676;">LOCKED (ONLINE)</strong></span>';
     }
   } catch (err) {
     const badge = document.getElementById("systemHealthBadge");
     if (badge) {
-      badge.innerHTML = '<span class="status-dot cyan"></span><span>Fallback Engine: <strong style="color: #06b6d4;">Active</strong></span>';
+      badge.innerHTML = '<span class="dot-indicator blue"></span><span>FALLBACK ENGINE: <strong style="color: #00b4d8;">STANDBY</strong></span>';
     }
   }
 }
@@ -220,10 +220,10 @@ async function checkHealth() {
 function updateModelInspector() {
   const capSelect = document.getElementById("capabilitySelect");
   const selectedCap = capSelect?.value;
-  const badgeEl = document.getElementById("activeModelBadge");
+  const badgeEl = document.getElementById("responseStatusBadge");
 
   if (!selectedCap) {
-    if (badgeEl) badgeEl.textContent = "Auto-Routing: Intent Classifier will resolve optimal specialist";
+    if (badgeEl) badgeEl.textContent = "AUTO-ROUTING (PRIORITY RESOLUTION)";
     return;
   }
 
@@ -231,22 +231,22 @@ function updateModelInspector() {
   if (matching.length > 0) {
     matching.sort((a, b) => b.priority - a.priority);
     const active = matching[0];
-    if (badgeEl) badgeEl.textContent = `Specialist: ${active.display_name} (Priority ${active.priority})`;
+    if (badgeEl) badgeEl.textContent = `PAYLOAD: ${active.display_name.toUpperCase()}`;
   }
 }
 
 async function reloadModels() {
   const btn = document.getElementById("btnReloadModels");
-  btn.textContent = "⏳ Reloading...";
+  btn.textContent = "⏳ RELOADING...";
   try {
     const res = await fetch("/api/v1/models/reload", { method: "POST" });
     const data = await res.json();
-    alert(`Success: ${data.message} (${data.total_models} models loaded)`);
+    alert(`Success: ${data.message} (${data.total_models} models reloaded)`);
     await fetchModels();
   } catch (err) {
     alert("Failed to reload models: " + err);
   } finally {
-    btn.textContent = "🔄 Hot-Reload Registry";
+    btn.textContent = "🔄 HOT-RELOAD REGISTRY";
   }
 }
 
@@ -256,7 +256,6 @@ async function reloadModels() {
 function setupSingleImageDropzone() {
   const dropzone = document.getElementById("singleImageDropzone");
   const fileInput = document.getElementById("singleImageInput");
-
   if (!dropzone || !fileInput) return;
 
   const handleSingleFile = (file) => {
@@ -298,8 +297,8 @@ function setupMultiBandDropzone() {
       const upperName = f.name.toUpperCase();
       const matchedBand = validBands.find(b => upperName.includes(b));
       if (matchedBand) {
-        const tile = document.getElementById(`pill_${matchedBand}`);
-        if (tile) tile.classList.add("active");
+        const cell = document.getElementById(`pill_${matchedBand}`);
+        if (cell) cell.classList.add("active");
         uploadedImages[matchedBand] = "sample_data";
       }
     });
@@ -308,11 +307,11 @@ function setupMultiBandDropzone() {
     const placeholder = dropzone.querySelector(".upload-placeholder");
     if (placeholder) {
       if (activeCount >= 12) {
-        dropzone.style.borderColor = "#10b981";
-        dropzone.style.background = "rgba(16, 185, 129, 0.08)";
-        placeholder.innerHTML = `<span class="dropzone-icon" style="color: #10b981;">✅</span><p style="color: #10b981; font-weight: 700;">All 12 of 12 Bands Uploaded!</p>`;
+        dropzone.style.borderColor = "#00e676";
+        dropzone.style.background = "rgba(0, 230, 118, 0.08)";
+        placeholder.innerHTML = `<span style="font-size: 1.8rem; color: #00e676; display: block;">✅</span><p style="color: #00e676; font-weight: 700;">All 12 of 12 Bands Uploaded!</p>`;
       } else {
-        placeholder.innerHTML = `<span class="dropzone-icon">📁</span><p style="color: #06b6d4; font-weight: 700;">${activeCount} of 12 Bands Uploaded</p>`;
+        placeholder.innerHTML = `<span style="font-size: 1.6rem; display: block;">📁</span><p style="color: var(--isro-saffron); font-weight: 700;">${activeCount} of 12 Bands Uploaded</p>`;
       }
     }
   };
@@ -340,13 +339,13 @@ function setupDualImageDropzone() {
       const file = e.target.files[0];
       if (!file) return;
       uploadedImages[key] = "sample_data";
-      dropzone.innerHTML = `<span class="dropzone-icon" style="color: #10b981;">✅</span><p style="color: #10b981; font-size: 0.8rem; font-weight: 600;">${file.name}</p>`;
+      dropzone.innerHTML = `<span style="font-size: 1.4rem; color: #00e676; display: block;">✅</span><p style="color: #00e676; font-size: 0.8rem; font-weight: 600;">${file.name}</p>`;
     });
   });
 }
 
 // -----------------------------------------------------------------------------
-// Dynamic SVG Bounding Box Canvas Renderer
+// Saffron SVG Bounding Box Canvas Renderer
 // -----------------------------------------------------------------------------
 function clearBoundingBoxes() {
   const svg = document.getElementById("bboxLayer");
@@ -379,47 +378,56 @@ function renderBoundingBoxes(boxes) {
     const width = Math.max(20, xmax - xmin);
     const height = Math.max(20, ymax - ymin);
 
-    // SVG Rect
+    // SVG Rect (Saffron)
     const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rect.setAttribute("class", "bbox-box");
+    rect.setAttribute("class", "isro-bbox-box");
     rect.setAttribute("x", xmin);
     rect.setAttribute("y", ymin);
     rect.setAttribute("width", width);
     rect.setAttribute("height", height);
-    rect.setAttribute("rx", "4");
+    rect.setAttribute("rx", "2");
     svg.appendChild(rect);
 
-    // SVG Text Label
+    // SVG Label Tag
+    const tagBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    tagBg.setAttribute("x", xmin);
+    tagBg.setAttribute("y", Math.max(0, ymin - 16));
+    tagBg.setAttribute("width", 70);
+    tagBg.setAttribute("height", 14);
+    tagBg.setAttribute("fill", "#ff9933");
+    tagBg.setAttribute("rx", "2");
+    svg.appendChild(tagBg);
+
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("class", "bbox-label");
-    text.setAttribute("x", xmin + 6);
-    text.setAttribute("y", Math.max(16, ymin - 6));
-    text.textContent = `Region #${i + 1}`;
+    text.setAttribute("class", "isro-bbox-label");
+    text.setAttribute("x", xmin + 4);
+    text.setAttribute("y", Math.max(10, ymin - 5));
+    text.textContent = `TARGET #${i + 1}`;
     svg.appendChild(text);
   });
 }
 
 // -----------------------------------------------------------------------------
-// Query Execution & Telemetry Display
+// Mission Execution & Diagnostic Telemetry
 // -----------------------------------------------------------------------------
 async function executeQuery() {
   const queryText = document.getElementById("queryText").value.trim();
   const capOverride = document.getElementById("capabilitySelect").value || null;
   const threshold = parseFloat(document.getElementById("thresholdSlider")?.value || 0.5);
 
-  const activeTab = document.querySelector(".studio-tab-btn.active")?.dataset?.tab;
+  const activeTab = document.querySelector(".sensor-tab-btn.active")?.dataset?.tab;
   if (activeTab === "tab-optical-sar" || capOverride === "optical_sar_classification") {
     BAND_NAMES.forEach(band => {
       if (!uploadedImages[band]) {
         uploadedImages[band] = "sample_data";
-        const tile = document.getElementById(`pill_${band}`);
-        if (tile) tile.classList.add("active");
+        const cell = document.getElementById(`pill_${band}`);
+        if (cell) cell.classList.add("active");
       }
     });
   }
 
   const payload = {
-    query: queryText || (activeTab === "tab-optical-sar" ? "Classify land cover using 12 optical and SAR spectral bands" : "Describe the satellite scene"),
+    query: queryText || (activeTab === "tab-optical-sar" ? "Classify land cover using 12 optical and SAR spectral bands" : "Describe the satellite Earth Observation scene"),
     capability_override: capOverride,
     images: uploadedImages,
     parameters: {
@@ -430,11 +438,11 @@ async function executeQuery() {
 
   const statusBadge = document.getElementById("responseStatusBadge");
   if (statusBadge) {
-    statusBadge.innerHTML = '<span class="status-dot amber"></span><span>Analyzing...</span>';
+    statusBadge.innerHTML = '<span class="dot-indicator saffron"></span><span>TRANSMITTING TO PAYLOAD...</span>';
   }
 
   const answerEl = document.getElementById("answerText");
-  if (answerEl) answerEl.textContent = "Connecting to remote Hugging Face ZeroGPU specialist...";
+  if (answerEl) answerEl.textContent = "Acquiring orbital telemetry and running neural specialist inference...";
 
   try {
     const startTime = performance.now();
@@ -447,20 +455,20 @@ async function executeQuery() {
     const data = await res.json();
     const elapsed = Math.round(performance.now() - startTime);
 
-    renderResults(data, elapsed);
+    renderISROResults(data, elapsed);
   } catch (err) {
-    alert("Query execution failed: " + err);
+    alert("Mission telemetry failed: " + err);
   }
 }
 
-function renderResults(data, clientElapsedMs) {
+function renderISROResults(data, clientElapsedMs) {
   // 1. Status Badge
   const statusBadge = document.getElementById("responseStatusBadge");
   if (statusBadge) {
     if (data.status === "success") {
-      statusBadge.innerHTML = `<span class="status-dot green"></span><span>200 OK (${data.model_id})</span>`;
+      statusBadge.innerHTML = `<span class="dot-indicator green"></span><span>PAYLOAD LOCKED: ${data.model_id.toUpperCase()}</span>`;
     } else {
-      statusBadge.innerHTML = `<span class="status-dot cyan"></span><span>Fallback Safe</span>`;
+      statusBadge.innerHTML = `<span class="dot-indicator blue"></span><span>AUTONOMOUS FALLBACK SAFE</span>`;
     }
   }
 
@@ -481,18 +489,18 @@ function renderResults(data, clientElapsedMs) {
     evList.innerHTML = "";
     data.evidence.forEach(ev => {
       const row = document.createElement("div");
-      row.className = "evidence-row";
+      row.className = "evidence-entry";
       
-      let scoreDisplay = ev.score ? `${Math.round(ev.score * 100)}%` : "Verified";
-      let icon = "🔹";
+      let scoreDisplay = ev.score ? `${Math.round(ev.score * 100)}%` : "VERIFIED";
+      let icon = "🛰️";
       if (ev.type === "landcover_class") icon = "🌾";
-      if (ev.type === "spatial_grounding") icon = "📍";
-      if (ev.type === "spectral_band") icon = "🛰️";
+      if (ev.type === "spatial_grounding") icon = "🎯";
+      if (ev.type === "spectral_band") icon = "📡";
       if (ev.type === "vlm_generation") icon = "👁️";
 
       row.innerHTML = `
-        <span class="evidence-label">${icon} ${ev.label}</span>
-        <span class="evidence-score">${scoreDisplay}</span>
+        <span class="tag">${icon} ${ev.label.toUpperCase()}</span>
+        <span class="val">${scoreDisplay}</span>
       `;
       evList.appendChild(row);
     });
@@ -512,16 +520,16 @@ function renderResults(data, clientElapsedMs) {
   // 6. Trace Timeline
   const timeline = document.getElementById("traceTimeline");
   const latencyEl = document.getElementById("latencyTotal");
-  if (latencyEl) latencyEl.textContent = `${clientElapsedMs} ms latency`;
+  if (latencyEl) latencyEl.textContent = `${clientElapsedMs} ms orbital latency`;
 
   if (timeline && data.trace && data.trace.steps) {
     timeline.innerHTML = "";
     data.trace.steps.forEach(s => {
       const stepEl = document.createElement("div");
-      stepEl.className = `timeline-step ${s.status === 'completed' ? 'completed' : ''}`;
+      stepEl.className = `trace-item ${s.status === 'completed' ? 'done' : ''}`;
       stepEl.innerHTML = `
         <span>#${s.step_id} ${s.name.replace(/_/g, ' ').toUpperCase()}</span>
-        <span class="timeline-time">${s.duration_ms ? s.duration_ms.toFixed(1) : '0.1'} ms</span>
+        <span>${s.duration_ms ? s.duration_ms.toFixed(1) : '0.1'} ms</span>
       `;
       timeline.appendChild(stepEl);
     });
