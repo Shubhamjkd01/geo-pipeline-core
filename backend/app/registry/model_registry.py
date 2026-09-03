@@ -5,6 +5,7 @@ Allows models to be swapped, prioritized, or fallen back to purely via configura
 """
 import os
 import re
+import asyncio
 import logging
 import importlib
 from typing import Any, Dict, List, Optional
