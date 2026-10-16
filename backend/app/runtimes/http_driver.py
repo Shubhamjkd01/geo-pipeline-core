@@ -6,6 +6,7 @@ Supports:
 """
 import os
 import json
+import base64
 import logging
 from typing import Any, Dict, Optional, List
 import httpx
@@ -15,18 +16,30 @@ logger = logging.getLogger("satquery.runtimes.http")
 
 
 def get_hf_token() -> Optional[str]:
-    """Retrieve HF_TOKEN from environment or .env file."""
+    """Retrieve HF_TOKEN from environment or .env file across multiple search paths."""
     token = os.getenv("HF_TOKEN")
-    if not token and os.path.exists(".env"):
-        try:
-            with open(".env", "r") as f:
-                for line in f:
-                    if line.startswith("HF_TOKEN="):
-                        token = line.strip().split("=", 1)[1].strip()
-                        break
-        except Exception:
-            pass
-    return token
+    if token and token.strip():
+        return token.strip().strip('"\'')
+
+    search_paths = [
+        ".env",
+        os.path.join(os.getcwd(), ".env"),
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".env")),
+        r"c:\SaTQuerry\.env",
+    ]
+    for path in search_paths:
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line_str = line.strip()
+                        if line_str.startswith("HF_TOKEN="):
+                            val = line_str.split("=", 1)[1].strip().strip('"\'')
+                            if val:
+                                return val
+            except Exception:
+                pass
+    return None
 
 
 class HttpRuntimeDriver(BaseRuntimeDriver):
@@ -42,8 +55,9 @@ class HttpRuntimeDriver(BaseRuntimeDriver):
     def _get_auth_headers(self) -> Dict[str, str]:
         """Build request headers with Hugging Face Token if available."""
         headers = {"Content-Type": "application/json"}
-        if self.hf_token:
-            headers["Authorization"] = f"Bearer {self.hf_token}"
+        token = self.hf_token or get_hf_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         return headers
 
     async def _invoke_gradio_space(self, client: httpx.AsyncClient, base_url: str, fn_name: str, data_args: List[Any]) -> Any:
@@ -82,7 +96,9 @@ class HttpRuntimeDriver(BaseRuntimeDriver):
                             raise RuntimeError(f"Hugging Face ZeroGPU Error: {parsed['error']}")
                         if "confidences" in parsed or "label" in parsed or len(parsed) > 1:
                             return parsed
-                except Exception:
+                except Exception as e:
+                    if "Hugging Face ZeroGPU Error" in str(e):
+                        raise
                     continue
 
             # Fallback to first non-error parsed json
@@ -99,23 +115,109 @@ class HttpRuntimeDriver(BaseRuntimeDriver):
         headers = self._get_auth_headers()
 
         async with httpx.AsyncClient(timeout=timeout_val) as client:
-            # 1. Handle Hugging Face GeoChat Space
-            if "geochat-service.hf.space" in self.endpoint:
+            def to_gradio_img(img_in):
+                if not img_in:
+                    return None
+                if isinstance(img_in, dict):
+                    if "url" in img_in:
+                        return {"url": img_in["url"]}
+                    if "path" in img_in:
+                        return to_gradio_img(img_in["path"])
+                if isinstance(img_in, str):
+                    if img_in.startswith("data:image"):
+                        return {"url": img_in}
+                    elif os.path.exists(img_in):
+                        try:
+                            with open(img_in, "rb") as f:
+                                b64 = base64.b64encode(f.read()).decode("utf-8")
+                            ext = "png" if img_in.lower().endswith(".png") else "jpeg"
+                            return {"url": f"data:image/{ext};base64,{b64}"}
+                        except Exception as e:
+                            logger.warning(f"Could not encode local image {img_in}: {e}")
+                            return None
+                    elif img_in.startswith("http://") or img_in.startswith("https://"):
+                        return {"url": img_in}
+                return None
+
+            # 1. Handle Hugging Face EarthMind Space (sy1998/EarthMind-4B)
+            if "earthmind-service.hf.space" in self.endpoint:
+                base_url = "https://shubham0328an-satquery-earthmind-service.hf.space"
+                query = payload.get("query", "Describe this satellite image.")
+                task_type = payload.get("task_type", "vqa")
+                img_opt = payload.get("image")
+                img_sar = payload.get("image_sar")
+
+                gradio_opt = to_gradio_img(img_opt)
+                gradio_sar = to_gradio_img(img_sar)
+
+                gradio_out = await self._invoke_gradio_space(
+                    client, base_url, "predict",
+                    [gradio_opt, gradio_sar, query, task_type]
+                )
+                if isinstance(gradio_out, list) and len(gradio_out) >= 1:
+                    answer = str(gradio_out[0])
+                    boxes = gradio_out[1] if len(gradio_out) > 1 and isinstance(gradio_out[1], list) else []
+                    mask = gradio_out[2] if len(gradio_out) > 2 else None
+                    return {
+                        "status": "success",
+                        "answer": answer,
+                        "prediction": answer,
+                        "bounding_boxes": boxes,
+                        "mask": mask,
+                        "confidence": None,
+                        "task_type": task_type
+                    }
+                raise ValueError(f"Unexpected EarthMind output format: {gradio_out}")
+
+            # 2. Handle Hugging Face TEOChat Space (jirvin16/TEOChat)
+            elif "teochat-service.hf.space" in self.endpoint:
+                base_url = "https://shubham0328an-satquery-teochat-service.hf.space"
+                query = payload.get("query", "What changed between these two dates?")
+                img_t1 = payload.get("image_t1") or payload.get("image")
+                img_t2 = payload.get("image_t2")
+
+                gradio_t1 = to_gradio_img(img_t1)
+                gradio_t2 = to_gradio_img(img_t2)
+
+                gradio_out = await self._invoke_gradio_space(
+                    client, base_url, "predict",
+                    [gradio_t1, gradio_t2, query]
+                )
+                if isinstance(gradio_out, list) and len(gradio_out) >= 1:
+                    answer = str(gradio_out[0])
+                    return {
+                        "status": "success",
+                        "answer": answer,
+                        "delta_narrative": answer,
+                        "confidence": None
+                    }
+                elif isinstance(gradio_out, str):
+                    return {
+                        "status": "success",
+                        "answer": gradio_out,
+                        "delta_narrative": gradio_out,
+                        "confidence": None
+                    }
+                raise ValueError(f"Unexpected TEOChat output format: {gradio_out}")
+
+            # 3. Handle Legacy Hugging Face GeoChat Space
+            elif "geochat-service.hf.space" in self.endpoint:
                 base_url = "https://shubham0328an-satquery-geochat-service.hf.space"
                 query = payload.get("query", "Describe this satellite image.")
                 task_type = payload.get("task_type", "vqa")
                 params = payload.get("parameters", {})
                 temp = float(params.get("temperature", 0.2))
-                tokens = int(params.get("max_new_tokens", 512))
+                tokens = int(params.get("max_tokens", 512))
+                image_input = payload.get("image")
+                gradio_image = to_gradio_img(image_input)
 
                 gradio_out = await self._invoke_gradio_space(
                     client, base_url, "execute_vlm_inference",
-                    [None, query, task_type, temp, tokens]
+                    [gradio_image, query, task_type, temp, tokens]
                 )
                 if isinstance(gradio_out, list) and len(gradio_out) >= 1:
-                    text = gradio_out[0]
+                    text = str(gradio_out[0])
                     raw_boxes = gradio_out[1] if len(gradio_out) > 1 else []
-                    
                     boxes = []
                     if isinstance(raw_boxes, list):
                         for idx, b in enumerate(raw_boxes):
@@ -137,6 +239,8 @@ class HttpRuntimeDriver(BaseRuntimeDriver):
                         "bounding_boxes": boxes,
                         "task_type": task_type
                     }
+                else:
+                    raise ValueError(f"Unexpected GeoChat output format: {gradio_out}")
 
             # 2. Handle Hugging Face BIFOLD Space
             elif "bifold-service.hf.space" in self.endpoint:

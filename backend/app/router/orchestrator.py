@@ -18,6 +18,7 @@ from backend.app.services.confidence_engine import ConfidenceEngine
 from backend.app.services.evidence_engine import EvidenceEngine
 from backend.app.services.trace_manager import TraceManager
 from backend.app.services.synthesis import ScientificSynthesizer
+from backend.app.controller.agent_controller import ControlledAgentController
 
 logger = logging.getLogger("satquery.router.orchestrator")
 
@@ -40,9 +41,12 @@ class CapabilityOrchestrator:
         self.confidence_engine = confidence_engine or ConfidenceEngine()
         self.evidence_engine = evidence_engine or EvidenceEngine()
         self.synthesizer = synthesizer or ScientificSynthesizer()
+        self.controlled_controller = ControlledAgentController(self.model_registry)
 
     async def execute_query(self, request: SatQueryRequest) -> SatQueryResponse:
-        """Execute a complete remote sensing query lifecycle."""
+        """Execute query lifecycle via the 11-stage Controlled Agentic Controller."""
+        return await self.controlled_controller.execute_request(request)
+
         request_id = f"satq-{uuid.uuid4().hex[:10]}"
         trace = TraceManager(request_id=request_id, capability_requested=request.capability_override)
 
@@ -198,7 +202,7 @@ class CapabilityOrchestrator:
                 name="specialist_execution",
                 status="failed",
                 duration_ms=(time.time() - t3) * 1000.0,
-                details={"error": "All specialist candidates and fallbacks failed to respond."}
+                details={"error": specialist_output.error if specialist_output else "Specialist failed to execute."}
             )
             return SatQueryResponse(
                 request_id=request_id,
@@ -206,11 +210,11 @@ class CapabilityOrchestrator:
                 capability=capability_id,
                 model_id=selected_model.id,
                 model_version=selected_model.version,
-                answer="Analysis Error: Model service failed and no working fallback was available.",
-                confidence=0.0,
+                answer=f"Analysis Error from {selected_model.display_name}: {specialist_output.error if specialist_output and specialist_output.error else 'Model service failed.'}",
+                confidence=None,
                 evidence=[],
                 trace=trace.build_trace(),
-                error="Specialist execution failed."
+                error=specialist_output.error if specialist_output else "Specialist execution failed."
             )
 
         # ----------------------------------------------------------------------
@@ -222,14 +226,15 @@ class CapabilityOrchestrator:
             inputs=specialist_input,
             output=specialist_output
         )
+        final_confidence = confidence_breakdown.final_score if confidence_breakdown is not None else None
 
         trace.add_step(
             name="confidence_and_evidence_calibration",
             status="completed",
             duration_ms=(time.time() - t4) * 1000.0,
             details={
-                "final_confidence": confidence_breakdown.final_score,
-                "model_signal": confidence_breakdown.model_signal,
+                "final_confidence": final_confidence,
+                "model_signal": confidence_breakdown.model_signal if confidence_breakdown else None,
                 "evidence_count": len(ranked_evidence)
             }
         )
@@ -241,7 +246,7 @@ class CapabilityOrchestrator:
         final_answer = self.synthesizer.format_scientific_answer(
             capability=capability_id,
             raw_answer=specialist_output.answer,
-            confidence=confidence_breakdown.final_score,
+            confidence=final_confidence,
             evidence=ranked_evidence,
             metadata=specialist_output.metadata
         )
@@ -263,7 +268,7 @@ class CapabilityOrchestrator:
             model_id=specialist_output.model_id,
             model_version=specialist_output.model_version,
             answer=final_answer,
-            confidence=confidence_breakdown.final_score,
+            confidence=final_confidence,
             confidence_breakdown=confidence_breakdown,
             evidence=ranked_evidence,
             trace=trace.build_trace(),

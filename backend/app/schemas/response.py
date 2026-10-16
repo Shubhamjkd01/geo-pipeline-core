@@ -22,7 +22,7 @@ class SatQueryResponse(BaseModel):
     model_id: str = Field(..., description="Model ID that generated the primary result")
     model_version: str = Field(..., description="Semantic version of executing model")
     answer: str = Field(..., description="Scientifically formatted natural language answer or land-cover summary")
-    confidence: float = Field(..., ge=0.0, le=1.0, description="Overall confidence score")
+    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Overall confidence score or null if model does not output confidence")
     confidence_breakdown: Optional[ConfidenceBreakdown] = None
     evidence: List[EvidenceItem] = Field(default_factory=list, description="Extracted scientific evidence")
     trace: ExecutionTrace = Field(..., description="Complete audit trace of decision and execution steps")

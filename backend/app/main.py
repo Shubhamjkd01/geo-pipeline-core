@@ -56,6 +56,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def add_no_cache_headers(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.endswith(".js") or path.endswith(".html") or path == "/":
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
 # Include API v1 Router
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
@@ -72,12 +82,30 @@ if os.path.isdir(frontend_dir):
     if os.path.isdir(css_dir):
         app.mount("/css", StaticFiles(directory=css_dir), name="css")
 
+    assets_dir = os.path.join(frontend_dir, "assets")
+    if os.path.isdir(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    data_dir = os.path.join(frontend_dir, "data")
+    if os.path.isdir(data_dir):
+        app.mount("/data", StaticFiles(directory=data_dir), name="data")
+
     @app.get("/", include_in_schema=False)
     async def serve_ui():
         index_path = os.path.join(frontend_dir, "index.html")
         if os.path.exists(index_path):
             return FileResponse(index_path)
         return {"message": "SatQuery API is online. Frontend index.html not found."}
+
+# Mount Previews Storage Directory
+from backend.app.geospatial.raster_storage import PREVIEWS_DIR, init_storage_dirs
+init_storage_dirs()
+if os.path.isdir(PREVIEWS_DIR):
+    app.mount("/previews", StaticFiles(directory=PREVIEWS_DIR), name="previews")
+
+# Route Alias for POST /api/input/upload
+from backend.app.api.v1.endpoints.geotiff import upload_geotiff
+app.add_api_route("/api/input/upload", upload_geotiff, methods=["POST"], tags=["Input"])
 
 
 if __name__ == "__main__":

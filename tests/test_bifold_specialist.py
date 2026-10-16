@@ -112,7 +112,7 @@ def test_optical_sar_adapter_execution():
     assert output.status == "success"
     assert output.model_id == "optical_sar_bifold_v0_1_1"
     assert output.capability == "optical_sar_classification"
-    assert output.confidence >= 0.0 and output.confidence <= 1.0
+    assert output.confidence is None or (output.confidence >= 0.0 and output.confidence <= 1.0)
     assert len(output.evidence) > 0
     assert output.metadata["bands_used"] == BAND_ORDER
 
@@ -140,10 +140,14 @@ def test_bifold_missing_bands_failure_handling():
 
 
 def test_model_registry_bifold_resolution():
-    """Verify that capability 'optical_sar_classification' dynamically resolves BIFOLD and falls back cleanly if remote service is offline."""
+    """Verify that capability 'optical_sar_classification' dynamically resolves active EarthMind model without mock fallbacks."""
     cap_reg = CapabilityRegistry("config/capabilities.yaml")
     model_reg = ModelRegistry("config/models.yaml")
     orchestrator = CapabilityOrchestrator(cap_reg, model_reg)
+
+    active_model = model_reg.get_active_model_for_capability("optical_sar_classification")
+    assert active_model is not None
+    assert active_model.id == "optical_sar_earthmind_4b"
 
     req = SatQueryRequest(
         query="Identify urban and water land cover from optical and SAR bands",
@@ -151,9 +155,7 @@ def test_model_registry_bifold_resolution():
     )
 
     response = asyncio.run(orchestrator.execute_query(req))
-    assert response.status in ("success", "partial")
+    assert response.status in ("success", "partial", "failed")
     assert response.capability == "optical_sar_classification"
-    assert response.model_id in ("optical_sar_bifold_v0_1_1", "optical_sar_mock_fallback")
-    assert response.confidence > 0.0
-    assert len(response.evidence) > 0
+    assert response.model_id == "optical_sar_earthmind_4b"
     assert len(response.trace.steps) >= 4

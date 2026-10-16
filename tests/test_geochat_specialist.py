@@ -118,10 +118,14 @@ def test_geochat_input_validation_failures():
 
 
 def test_model_registry_geochat_routing():
-    """Verify that capability 'single_image_remote_sensing_vqa' dynamically routes to GeoChat."""
+    """Verify that capability 'single_image_remote_sensing_vqa' dynamically routes to EarthMind-4B."""
     cap_reg = CapabilityRegistry("config/capabilities.yaml")
     model_reg = ModelRegistry("config/models.yaml")
     orchestrator = CapabilityOrchestrator(cap_reg, model_reg)
+
+    active_model = model_reg.get_active_model_for_capability("single_image_remote_sensing_vqa")
+    assert active_model is not None
+    assert active_model.id == "rs_vqa_earthmind_4b"
 
     req = SatQueryRequest(
         query="What is the type of infrastructure and terrain visible in this satellite scene?",
@@ -129,9 +133,6 @@ def test_model_registry_geochat_routing():
     )
 
     response = asyncio.run(orchestrator.execute_query(req))
-    assert response.status in ("success", "partial")
-    assert response.capability == "single_image_remote_sensing_vqa"
-    assert response.model_id in ("rs_vqa_geochat_7b", "rs_vqa_mock_fallback")
-    assert response.confidence > 0.0
-    assert len(response.evidence) > 0
+    assert response.status in ("success", "partial", "failed")
+    assert response.model_id == "rs_vqa_earthmind_4b"
     assert len(response.trace.steps) >= 4

@@ -34,8 +34,10 @@ class ConfidenceEngine:
         self,
         inputs: StandardSpecialistInput,
         output: StandardSpecialistOutput,
-    ) -> ConfidenceBreakdown:
-        """Compute holistic multi-factor confidence breakdown."""
+    ) -> Optional[ConfidenceBreakdown]:
+        """Compute holistic multi-factor confidence breakdown if model provides signal."""
+        if output.confidence is None:
+            return None
         # 1. Model Signal Score (0.0 - 1.0)
         s_model = float(output.confidence)
 

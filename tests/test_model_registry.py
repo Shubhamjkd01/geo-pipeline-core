@@ -26,11 +26,9 @@ def test_model_registry_loading(test_model_registry: ModelRegistry):
     assert active_optical.capability == "optical_sar_classification"
     assert active_optical.priority == 100
 
-    # Check fallback model resolution
+    # Check zero mock fallback mode (no fake fallbacks in production)
     fallback = test_model_registry.get_fallback_model(active_optical.id)
-    assert fallback is not None
-    assert fallback.id == "optical_sar_mock_fallback"
-    assert fallback.priority < active_optical.priority
+    assert fallback is None
 
 
 def test_model_swapping_in_registry():

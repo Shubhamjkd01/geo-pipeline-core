@@ -33,7 +33,7 @@ class StandardSpecialistOutput(BaseModel):
     capability: str = Field(..., description="Capability satisfied")
     answer: str = Field(..., description="Synthesized text answer, classification summary, or change narrative")
     raw_output: Any = Field(default=None, description="Raw model payload for debugging or deep inspection")
-    confidence: float = Field(..., ge=0.0, le=1.0, description="Calibrated confidence score")
+    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Calibrated confidence score or null if model does not output confidence")
     evidence: List[EvidenceItem] = Field(default_factory=list, description="List of normalized evidence items")
     metadata: Dict[str, Any] = Field(default_factory=dict, description="Sensor metadata, execution parameters, band order")
     execution_time_ms: float = Field(..., description="Specialist inference duration in milliseconds")

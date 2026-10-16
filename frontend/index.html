@@ -1,256 +1,1285 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SatQuery - Earth Observation Intelligence Studio</title>
-  <link rel="stylesheet" href="/css/style.css?v=7.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SatQuery AI - Earth Observation Agentic Intelligence Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js CDN for Photorealistic 3D Earth -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- OrbitControls for Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Anime.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <!-- jsPDF CDN for Real PDF Report Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Main Stylesheet with cache-busting -->
+  <link rel="stylesheet" href="css/style.css?v=2026_clean_v20" />
+  <!-- Instant Zero-Latency Route Dispatcher -->
+  <script>
+    window.navigateTo = function(targetView) {
+      try {
+        var vHome = document.getElementById('view-home');
+        var vLogin = document.getElementById('view-login');
+        var vStudio = document.getElementById('view-studio');
+        if (!vHome || !vLogin || !vStudio) {
+          window.location.hash = '#' + targetView;
+          return;
+        }
+        vHome.classList.remove('active');
+        vLogin.classList.remove('active');
+        vStudio.classList.remove('active');
+        if (targetView === 'login') {
+          vLogin.classList.add('active');
+          window.location.hash = '#login';
+        } else if (targetView === 'studio') {
+          vStudio.classList.add('active');
+          window.location.hash = '#studio';
+          setTimeout(function() { 
+            window.dispatchEvent(new Event('resize')); 
+            var vid = document.getElementById('studio-workflow-video');
+            if (vid && vid.paused) { vid.play().catch(function(){}); }
+          }, 80);
+        } else {
+          vHome.classList.add('active');
+          window.location.hash = '#home';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('Navigation error:', err);
+        window.location.hash = '#' + targetView;
+      }
+    };
+  </script>
 </head>
 <body>
-  <div class="studio-container">
-    <!-- Top Studio Header -->
-    <header class="studio-navbar">
-      <div class="studio-brand">
-        <div class="brand-icon-box">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 7 9 3 5 7l4 4"></path>
-            <path d="m17 11 4 4-4 4-4-4"></path>
-            <path d="m8 12 4 4 6-6-4-4Z"></path>
-            <path d="m16 8 3-3"></path>
-            <path d="M9 21a6 6 0 0 0-6-6"></path>
+  <!-- Ambient Multi-Color Studio Background Mesh -->
+  <div class="ambient-mesh-container" aria-hidden="true">
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="ambient-orb orb-rose"></div>
+    <div class="ambient-orb orb-emerald"></div>
+    <div class="ambient-grid-overlay"></div>
+  </div>
+
+  <!-- PAGE 1: ISRO-INSPIRED SATQUERY AI PORTAL (HOME PAGE) -->
+  <div id="view-home" class="page-view active">
+    <!-- Navbar (Matching Uploaded Image 1) -->
+    <header class="isro-header-nav">
+      <div class="nav-brand-container" id="nav-brand-home">
+        <div class="nav-logo-shield">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" stroke="#38bdf8"/>
+            <polyline points="2 17 12 22 22 17" stroke="#22c55e"/>
+            <polyline points="2 12 12 17 22 12" stroke="#38bdf8"/>
           </svg>
         </div>
-        <div class="brand-titles">
-          <h1>SatQuery</h1>
-          <p>Model-Agnostic Earth Observation Intelligence Platform</p>
+        <div class="nav-brand-titles">
+          <span class="nav-brand-main">SATQUERY AI</span>
+          <span class="nav-brand-sub">Earth Observation & Autonomous AI</span>
         </div>
       </div>
 
-      <div class="studio-telemetry">
-        <div class="tel-badge">
-          <span class="tel-dot"></span>
-          <span>ZeroGPU Cloud · Online</span>
-        </div>
-        <button class="btn-reload-mini" id="btnReloadModels">
-          🔄 Reload Models
+      <nav>
+        <ul class="nav-menu-links">
+          <li><a href="#view-home" class="active">ABOUT US</a></li>
+          <li><a href="#section-showcase">MISSIONS</a></li>
+          <li><a href="#section-features">CAPABILITIES</a></li>
+          <li><a href="#section-fleet">ISRO DATA</a></li>
+          <li><a href="#section-features">TECH STACK</a></li>
+          <li><a href="javascript:void(0)" class="btn-goto-login" onclick="window.navigateTo('login')">LIVE DEMO</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions-cluster">
+        <button class="btn-nav-try btn-goto-login" id="btn-nav-try-now" onclick="window.navigateTo('login')">
+          <span>TRY NOW</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+        <button class="nav-theme-btn" title="Toggle Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- Main 50/50 Dual Studio Split -->
-    <main class="studio-split-grid">
-      <!-- LEFT HALF: Satellite Imagery & Spatial Annotations Canvas -->
-      <section class="studio-card">
-        <div class="card-title-bar">
-          <h2>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <polyline points="21 15 16 10 5 21"></polyline>
+    <!-- ISRO Official Flash News Ticker Bar -->
+    <div class="isro-ticker-container">
+      <div class="ticker-badge-live">
+        <span>⚡ FLASH NEWS</span>
+      </div>
+      <div class="ticker-marquee-track">
+        <div class="ticker-item">
+          <span>🛰️ <strong>ISRO GSLV-F17 / EOS-05:</strong> Successfully placed Earth Observation Satellite into Sun-Synchronous Orbit.</span>
+        </div>
+        <span class="ticker-dot-sep">●</span>
+        <div class="ticker-item">
+          <span>📡 <strong>NISAR Joint S-Band & L-Band SAR:</strong> Dual-frequency radar processing pipeline integrated with NRSC Hyderabad.</span>
+        </div>
+        <span class="ticker-dot-sep">●</span>
+        <div class="ticker-item">
+          <span>🇮🇳 <strong>Bharatiya Antariksh Hackathon (BAH 2026) & SIH 2026:</strong> SatQuery AI selected for live autonomous Remote Sensing VLM demonstration.</span>
+        </div>
+        <span class="ticker-dot-sep">●</span>
+        <div class="ticker-item">
+          <span>🌐 <strong>Copernicus Sentinel-1/2:</strong> 12-Band SAR & Optical tensor cross-modal fusion engine operational.</span>
+        </div>
+        <span class="ticker-dot-sep">●</span>
+        <!-- Duplicated track for continuous infinite loop -->
+        <div class="ticker-item">
+          <span>🛰️ <strong>ISRO GSLV-F17 / EOS-05:</strong> Successfully placed Earth Observation Satellite into Sun-Synchronous Orbit.</span>
+        </div>
+        <span class="ticker-dot-sep">●</span>
+        <div class="ticker-item">
+          <span>📡 <strong>NISAR Joint S-Band & L-Band SAR:</strong> Dual-frequency radar processing pipeline integrated with NRSC Hyderabad.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portal Body -->
+    <div class="portal-home-body">
+      
+      <!-- HERO SECTION -->
+      <section class="portal-hero-section">
+        <div class="hero-pill-badge">
+          <span>🛰️ ISRO & COPERNICUS COMPATIBLE • NEXT-GEN REMOTE SENSING VLM</span>
+        </div>
+        <h1 class="hero-main-title">
+          Autonomous <span class="glow-cyan">Earth Observation</span><br />
+          Intelligence <span class="gradient-purple">Platform</span>
+        </h1>
+        <p class="hero-subtitle-desc">
+          Empowering space agencies, defense analysts, and environmental researchers with agentic multimodal visual reasoning, all-weather synthetic aperture radar fusion, and pixel-precise spatial grounding.
+        </p>
+        <div class="hero-cta-group">
+          <button class="btn-hero-primary btn-goto-login" id="btn-hero-try-now" onclick="window.navigateTo('login')">
+            <span>▶ TRY NOW</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
-            Satellite Scene Viewport
-          </h2>
-          <span id="imageResolutionTag">Sentinel-2 / 10m Ground Sample</span>
+          </button>
+          <button class="btn-hero-secondary" onclick="document.getElementById('section-showcase').scrollIntoView({ behavior: 'smooth' });">
+            <span>EXPLORE MISSIONS</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+          </button>
         </div>
-
-        <!-- Interactive Viewport -->
-        <div class="viewer-viewport" id="viewportContainer">
-          <!-- Top Floating Tool Bar -->
-          <div class="viewer-top-tools">
-            <button class="viewer-tool-btn" id="btnZoomFit" title="Fit Scene">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <span>Fit</span>
-            </button>
-            <button class="viewer-tool-btn" id="btnToggleGrid" title="Toggle Coordinate Grid">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="3" x2="9" y2="21"></line></svg>
-              <span>Grid</span>
-            </button>
-          </div>
-
-          <!-- Bottom Coordinate Stamp -->
-          <div class="viewer-coords-pill mono">
-            28.6142°N, 77.2093°E
-          </div>
-
-          <!-- Image & Overlay Canvas -->
-          <div class="canvas-image-wrapper" id="canvasImageWrapper">
-            <img id="satelliteCanvas" src="/static/data/sample_test_data/realistic_satellite_scene.png" alt="Satellite Imagery Viewport">
-            <div class="overlay-layer" id="bboxOverlayLayer">
-              <!-- Coral Bounding Boxes render dynamically here -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Dedicated Image Drag & Drop Bar -->
-        <div class="imagery-dropzone-bar" id="imageryDropzoneBar">
-          <input type="file" id="imageFileInput" accept="image/*,.tif,.tiff" style="display:none;">
-          <span class="dropzone-icon">📁</span>
-          <div class="dropzone-text-block">
-            <p id="dropzoneMainText">Click or Drag & Drop Satellite Imagery Here</p>
-            <small>Supports GeoTIFF, PNG, JPEG (Sentinel-2, LISS-4, Landsat)</small>
-          </div>
+        <div class="hero-trust-bullets">
+          <span>✓ Zero Installation • Runs in Browser • Sentinel-1 & 2 Ready • ISRO EOS Radar Processing</span>
         </div>
       </section>
 
-      <!-- RIGHT HALF: Intelligence Studio & Analysis Console -->
-      <section class="studio-card">
-        <div class="card-title-bar">
-          <h2>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-            Intelligence & Analysis Studio
+      <!-- SHOWCASE SPLIT SECTION (Matching Uploaded Image 3) -->
+      <section class="showcase-split-section" id="section-showcase">
+        <div class="showcase-text-col">
+          <span class="showcase-category-tag">EARTH OBSERVATION & SAR RADAR ANALYSIS</span>
+          <h2 class="showcase-headline">
+            Optimized multi-sensor radar & balanced orbital payload analysis.
           </h2>
-          <span id="activeModelStatusTag">Auto-Routing Active</span>
-        </div>
-
-        <!-- Mode Selector Switcher -->
-        <div class="mode-selector-group">
-          <button class="mode-btn active" data-mode="single_image_remote_sensing_vqa">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-            <span>Single (VQA)</span>
-          </button>
-          <button class="mode-btn" data-mode="optical_sar_classification">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline></svg>
-            <span>12-Band (S2/S1)</span>
-          </button>
-          <button class="mode-btn" data-mode="bi_temporal_change_analysis">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg>
-            <span>Bi-Temporal (Change)</span>
-          </button>
-        </div>
-
-        <!-- Query Input Field -->
-        <div class="query-box-group">
-          <textarea
-            class="query-input-field"
-            id="queryText"
-            placeholder="Ask something about this satellite scene (e.g. assess crop health, detect urban industrial units)..."
-          >Assess crop health and flag stressed vegetation zones in this scene.</textarea>
-        </div>
-
-        <!-- 12-Band Spectral Matrix (Visible when 12-Band mode is selected) -->
-        <div class="spectral-matrix-container" id="spectralMatrixContainer" style="display:none;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim);">12 S2/S1 CO-REGISTERED SPECTRAL BANDS</span>
-            <button type="button" class="btn-reload-mini" id="btnAutoLoadBands" style="color: var(--mint); border-color: var(--mint);">
-              ✨ Auto-Load 12 Bands
-            </button>
-          </div>
-          <div class="spectral-grid" id="bandGrid">
-            <!-- 12 band badges -->
-          </div>
-        </div>
-
-        <!-- Execute Analysis Button -->
-        <button class="btn-run-analysis" id="btnExecuteQuery">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="19" x2="12" y2="5"></line>
-            <polyline points="5 12 12 5 19 12"></polyline>
-          </svg>
-          <span>Run Agentic Remote Sensing Analysis</span>
-        </button>
-
-        <!-- Results Studio: Response, Evidence, Routing Trace -->
-        <div class="results-studio-card">
-          <div class="results-tab-header">
-            <button class="result-tab-btn" data-tab="Response">Response</button>
-            <button class="result-tab-btn" data-tab="Evidence">Evidence</button>
-            <button class="result-tab-btn active" data-tab="Trace">Trace Routing</button>
-          </div>
-
-          <div class="result-tab-content">
-            <!-- Tab 1: Response -->
-            <div id="tabContentResponse" style="display:none;">
-              <div class="confidence-pill" id="confPill">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span id="confValText">94% confidence</span>
-              </div>
-              <p class="response-text" id="answerBodyText">
-                Submit an analysis request to view the neural specialist synthesis here.
+          <p class="showcase-para">
+            The engine doesn't just fill empty text boxes — it understands the physics of satellite orbits, penetration through cloud cover via SAR radar, and semantic consistency across multi-temporal Earth observations.
+          </p>
+          <div class="showcase-metric-cards-row">
+            <div class="showcase-metric-box">
+              <div class="showcase-box-tag">SAR OPTIMIZATION</div>
+              <div class="showcase-box-value">Continuous & All-Weather</div>
+              <p class="showcase-box-desc">
+                Synthetic Aperture Radar penetrates cloud decks, storms, and darkness for 24/7 all-weather maritime & flood tracking.
               </p>
             </div>
-
-            <!-- Tab 2: Evidence -->
-            <div id="tabContentEvidence" style="display:none;">
-              <div class="evidence-rows" id="evidenceListContainer">
-                <p style="font-size: 0.8rem; color: var(--text-dim);">Structured multi-sensor evidence appears here once analyzed.</p>
-              </div>
+            <div class="showcase-metric-box">
+              <div class="showcase-box-tag">ORCHESTRATION LATENCY</div>
+              <div class="showcase-box-value">Sub-Second & Calibrated</div>
+              <p class="showcase-box-desc">
+                No overloaded queues or unresponsive models — execution latency is strictly bounded with 4-factor confidence scoring.
+              </p>
             </div>
+          </div>
+        </div>
 
-            <!-- Tab 3: Trace Routing Console -->
-            <div id="tabContentTrace">
-              <div class="trace-console">
-                <div class="trace-step-indicator">
-                  <div class="step-node done" id="stepParse">
-                    <div class="step-circle">✓</div>
-                    <span>Parse</span>
-                  </div>
-                  <div class="step-connector"></div>
-                  <div class="step-node done" id="stepScore">
-                    <div class="step-circle">✓</div>
-                    <span>Score</span>
-                  </div>
-                  <div class="step-connector"></div>
-                  <div class="step-node active" id="stepDispatch">
-                    <div class="step-circle">3</div>
-                    <span>Dispatch</span>
-                  </div>
-                </div>
-
-                <!-- Candidate Specialists -->
-                <div id="candidatesList">
-                  <div class="candidate-row selected" id="candGeoChat">
-                    <div>
-                      <div class="candidate-name">GeoChat-7B <span>(Visual Q&A)</span></div>
-                      <div class="candidate-model">MBZUAI/GeoChat-7B</div>
-                    </div>
-                    <div class="candidate-score-block">
-                      <div class="candidate-score" id="scoreGeoChat">0.94</div>
-                      <div class="candidate-track"><div class="candidate-fill" id="fillGeoChat" style="width: 94%;"></div></div>
-                    </div>
-                  </div>
-
-                  <div class="candidate-row" id="candFusion">
-                    <div>
-                      <div class="candidate-name">BIFOLD ResNet-50 <span>(Optical+SAR)</span></div>
-                      <div class="candidate-model">BIFOLD-BigEarthNetv2-0</div>
-                    </div>
-                    <div class="candidate-score-block">
-                      <div class="candidate-score" id="scoreFusion">0.41</div>
-                      <div class="candidate-track"><div class="candidate-fill" id="fillFusion" style="width: 41%;"></div></div>
-                    </div>
-                  </div>
-
-                  <div class="candidate-row" id="candCdvqa">
-                    <div>
-                      <div class="candidate-name">CDVQA Net <span>(Bi-Temporal Change)</span></div>
-                      <div class="candidate-model">Bi-Temporal Transformer</div>
-                    </div>
-                    <div class="candidate-score-block">
-                      <div class="candidate-score" id="scoreCdvqa">0.12</div>
-                      <div class="candidate-track"><div class="candidate-fill" id="fillCdvqa" style="width: 12%;"></div></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="trace-routing-note" id="traceRoutingNote">
-                  Routed to <b>GeoChat-7B</b> — single image, natural language VQA and spatial grounding intent.
-                </div>
-              </div>
+        <div class="showcase-visual-col">
+          <div class="showcase-preview-card">
+            <img src="assets/images/Sentinel_RGB_HighRes.png" alt="High-Resolution Earth Observation" class="showcase-preview-img" />
+            <div class="showcase-radar-sweep"></div>
+            <div class="showcase-card-overlay-badge">
+              <span class="pulse-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #00f0ff; box-shadow: 0 0 10px #00f0ff;"></span>
+              <span>SATELLITE TELEMETRY • SENTINEL-1/2 CONSTELLATION</span>
             </div>
           </div>
         </div>
       </section>
-    </main>
+
+      <!-- WHY SATQUERY AI? FEATURE GRID (Matching Uploaded Image 2) -->
+      <section class="why-satquery-section" id="section-features">
+        <div class="why-header-center">
+          <span class="why-category-title">WHY SATQUERY AI?</span>
+          <h2 class="why-main-heading">Smarter. Faster. Automatic.</h2>
+          <p class="why-sub-heading">Zero conflicts. Auto workload balance. Earth-scale satellite reasoning.</p>
+        </div>
+
+        <div class="features-grid-container">
+          <!-- Card 1 -->
+          <div class="feat-grid-card">
+            <div class="feat-card-icon-pill pill-pink">🧠</div>
+            <h3 class="feat-card-title">Multi-Sensor Fusion</h3>
+            <p class="feat-card-desc">Auto-aligns 10 Optical (Sentinel-2) + 2 SAR (Sentinel-1) channels for deep spectral classification.</p>
+            <span class="feat-card-bottom-tag">NO CLASHES</span>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="feat-grid-card">
+            <div class="feat-card-icon-pill pill-blue">⚙️</div>
+            <h3 class="feat-card-title">RS-VLM Intelligence</h3>
+            <p class="feat-card-desc">Finds the most optimized VLM pathway (EarthMind-4B / TEOChat) for complex scene queries.</p>
+            <span class="feat-card-bottom-tag">OPTIMIZED</span>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="feat-grid-card">
+            <div class="feat-card-icon-pill pill-emerald">📊</div>
+            <h3 class="feat-card-title">Balanced Load</h3>
+            <p class="feat-card-desc">Dynamic routing balances Hugging Face ZeroGPU workers with in-process fail-safe fallbacks.</p>
+            <span class="feat-card-bottom-tag">FAIR & SMART</span>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="feat-grid-card">
+            <div class="feat-card-icon-pill pill-purple">🛰️</div>
+            <h3 class="feat-card-title">Bi-Temporal Support</h3>
+            <p class="feat-card-desc">Handles long-term temporal shifts, disaster damage assessment, and urban growth deltas.</p>
+            <span class="feat-card-bottom-tag">TEMPORAL-READY</span>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="feat-grid-card">
+            <div class="feat-card-icon-pill pill-amber">⚡</div>
+            <h3 class="feat-card-title">One-Click Update</h3>
+            <p class="feat-card-desc">Re-infer dynamically upon query change with millisecond token-level streaming response.</p>
+            <span class="feat-card-bottom-tag">INSTANT</span>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="feat-grid-card">
+            <div class="feat-card-icon-pill pill-cyan">📤</div>
+            <h3 class="feat-card-title">Export & Share</h3>
+            <p class="feat-card-desc">Export verified scientific dossiers, GeoTIFF masks, and executive PDF briefing reports.</p>
+            <span class="feat-card-bottom-tag">PUBLISH READY</span>
+          </div>
+        </div>
+
+        <!-- Enterprise Banner (Matching Image 2 Bottom) -->
+        <div class="enterprise-cta-card">
+          <div class="enterprise-cta-info">
+            <h4>Want this for your Space Agency or Institution?</h4>
+            <p>Fully customizable model registries, local offline deployment, and ZeroGPU cloud orchestration.</p>
+          </div>
+          <button class="btn-enterprise-walkthrough btn-goto-login" id="btn-enterprise-try-now" onclick="window.navigateTo('login')">BOOK A WALKTHROUGH</button>
+        </div>
+      </section>
+
+      <!-- ISRO SATELLITE FLEET MISSION SHOWCASE -->
+      <section class="isro-fleet-section" id="section-fleet">
+        <div class="why-header-center" style="margin-bottom: 32px;">
+          <span class="why-category-title">SUPPORTED SATELLITE CONSTELLATIONS</span>
+          <h2 class="why-main-heading">Indian & Global Earth Observation Fleet</h2>
+        </div>
+
+        <div class="fleet-grid-cards">
+          <div class="mission-orbit-card">
+            <div class="mission-agency">ISRO / NASA</div>
+            <div class="mission-name">NISAR Mission</div>
+            <div class="mission-details">Dual L-band and S-band Synthetic Aperture Radar measuring Earth ecosystems and ice surfaces globally.</div>
+          </div>
+          <div class="mission-orbit-card">
+            <div class="mission-agency">ISRO NRSC</div>
+            <div class="mission-name">EOS-04 / EOS-08</div>
+            <div class="mission-details">High-resolution radar and multispectral payload for agriculture, forestry, flood mapping, and disaster relief.</div>
+          </div>
+          <div class="mission-orbit-card">
+            <div class="mission-agency">ESA COPERNICUS</div>
+            <div class="mission-name">Sentinel-1 & 2</div>
+            <div class="mission-details">12-Band multispectral optical and C-Band all-weather radar constellation for continuous planetary monitoring.</div>
+          </div>
+          <div class="mission-orbit-card">
+            <div class="mission-agency">ISRO BHUVAN</div>
+            <div class="mission-name">Cartosat-3</div>
+            <div class="mission-details">Very high resolution 0.28m panchromatic and 1.12m multispectral imaging for detailed urban planning and cartography.</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Portal Footer -->
+    <footer class="portal-footer">
+      <div>
+        <span>© 2026 SatQuery AI Platform • Smart India Hackathon (SIH 2026) • Team The Decepticons</span>
+      </div>
+      <div>
+        <a href="#view-home" onclick="window.navigateTo('home')">Home</a>
+        <a href="#section-showcase">Showcase</a>
+        <a href="#section-features">Architecture</a>
+        <a href="javascript:void(0)" class="btn-goto-login" id="btn-footer-launch" onclick="window.navigateTo('login')" style="color: #38bdf8; font-weight: 700;">Launch Console ➔</a>
+      </div>
+    </footer>
   </div>
 
-  <!-- Application Logic -->
-  <script src="/js/app.js?v=7.0"></script>
+  <!-- PAGE 2: ANIMATED SATELLITE LOGIN PAGE (Matching Uploaded Image 4) -->
+  <div id="view-login" class="page-view">
+    <div class="login-page-view">
+      
+      <!-- Back to Home Link -->
+      <a href="javascript:void(0)" class="login-back-to-home" id="btn-back-to-home" onclick="window.navigateTo('home')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Portal</span>
+      </a>
+
+      <!-- Moving Satellites & Space Background (User Requested "Crazy Satellite Related Moving Images") -->
+      <div class="space-satellites-viewport">
+        <!-- Dashed Orbital Paths -->
+        <div class="orbit-line-path orbit-1"></div>
+        <div class="orbit-line-path orbit-2"></div>
+
+        <!-- Floating Satellite 1 -->
+        <div class="floating-satellite-item sat-1">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="1.6">
+            <rect x="9" y="9" width="6" height="6" rx="1" fill="#090e24" />
+            <line x1="9" y1="12" x2="2" y2="12" stroke="#38bdf8" stroke-width="2" />
+            <line x1="15" y1="12" x2="22" y2="12" stroke="#38bdf8" stroke-width="2" />
+            <rect x="1" y="8" width="3" height="8" rx="0.5" fill="#0284c7" />
+            <rect x="20" y="8" width="3" height="8" rx="0.5" fill="#0284c7" />
+            <circle cx="12" cy="12" r="1.5" fill="#ec4899" />
+          </svg>
+        </div>
+
+        <!-- Floating Satellite 2 -->
+        <div class="floating-satellite-item sat-2">
+          <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.6">
+            <rect x="8" y="8" width="8" height="8" rx="1.5" fill="#090e24" />
+            <line x1="8" y1="12" x2="1" y2="12" stroke="#a855f7" stroke-width="2" />
+            <line x1="16" y1="12" x2="23" y2="12" stroke="#a855f7" stroke-width="2" />
+            <polygon points="1 9 4 9 4 15 1 15" fill="#9333ea" />
+            <polygon points="20 9 23 9 23 15 20 15" fill="#9333ea" />
+            <circle cx="12" cy="12" r="2" fill="#22c55e" />
+          </svg>
+        </div>
+
+        <!-- Floating Satellite 3 -->
+        <div class="floating-satellite-item sat-3">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" fill="#090e24" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+        </div>
+
+        <!-- Floating Satellite 4 -->
+        <div class="floating-satellite-item sat-4">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4" fill="#090e24" stroke="#f59e0b" />
+            <line x1="12" y1="3" x2="12" y2="8" />
+            <line x1="12" y1="16" x2="12" y2="21" />
+            <line x1="3" y1="12" x2="8" y2="12" />
+            <line x1="16" y1="12" x2="21" y2="12" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Split Card Container (Exact Match to Image 4) -->
+      <div class="login-split-card-container">
+        
+        <!-- Left Panel: Satellite Imagery & Typing Effect -->
+        <div class="login-left-panel">
+          <img src="assets/images/Sentinel_RGB_HighRes.png" alt="Earth Observation" class="login-left-bg-img" />
+          <div class="login-left-overlay-gradient"></div>
+
+          <div class="login-left-top">
+            <div class="login-left-brand">
+              <div class="nav-logo-shield" style="width: 32px; height: 32px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" stroke="#38bdf8"/>
+                  <polyline points="2 17 12 22 22 17" stroke="#22c55e"/>
+                </svg>
+              </div>
+              <span>SatQuery AI</span>
+            </div>
+          </div>
+
+          <div class="login-left-middle">
+            <div class="login-engine-badge">
+              <span class="pulse-dot"></span>
+              <span>AI • ORBITAL SENSING ENGINE</span>
+            </div>
+            <h2 class="login-typing-headline">
+              <span id="login-typewriter-text">Earth-Scale Satellite</span><span class="login-typing-cursor">|</span>
+            </h2>
+          </div>
+
+          <div class="login-left-bottom">
+            <div class="login-stat-pill">
+              <div class="login-stat-val">3s</div>
+              <div class="login-stat-lbl">Generation</div>
+            </div>
+            <div class="login-stat-pill">
+              <div class="login-stat-val">12</div>
+              <div class="login-stat-lbl">Bands</div>
+            </div>
+            <div class="login-stat-pill">
+              <div class="login-stat-val">100%</div>
+              <div class="login-stat-lbl">AI-Optimized</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Sign In Form -->
+        <div class="login-right-panel">
+          <div class="login-right-brand">
+            <div class="nav-logo-shield" style="width: 34px; height: 34px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" stroke="#38bdf8"/>
+                <polyline points="2 17 12 22 22 17" stroke="#22c55e"/>
+              </svg>
+            </div>
+            <span>SatQuery AI</span>
+          </div>
+
+          <h2 class="login-welcome-title">Welcome Back <span class="wave-emoji">👋</span></h2>
+          <p class="login-welcome-subtitle">Log in to manage your satellite intelligence pipeline.</p>
+
+          <form class="login-form-wrapper" id="login-form" onsubmit="event.preventDefault();">
+            <div class="login-field-group">
+              <label class="login-field-label">USERNAME</label>
+              <div class="login-input-box">
+                <span class="login-input-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <input type="text" id="login-username" class="login-input-field" placeholder="Enter username (or 'admin')" value="admin" />
+              </div>
+            </div>
+
+            <div class="login-field-group">
+              <label class="login-field-label">PASSWORD</label>
+              <div class="login-input-box">
+                <span class="login-input-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                </span>
+                <input type="password" id="login-password" class="login-input-field" placeholder="Enter password" value="••••••••" />
+              </div>
+            </div>
+
+            <button type="button" class="btn-login-signin" id="btn-submit-login" onclick="window.navigateTo('studio')">
+              <span id="btn-login-text">Sign In</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+
+            <div class="login-divider-row">
+              <span>or</span>
+            </div>
+
+            <button type="button" class="btn-login-google" id="btn-google-login" onclick="window.navigateTo('studio')">
+              <svg width="18" height="18" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <span>Sign in with Google</span>
+            </button>
+
+            <!-- Quick Launch Guest Button for Instant Presentation Access -->
+            <button type="button" class="btn-login-guest" id="btn-guest-login" onclick="window.navigateTo('studio')">
+              <span>⚡ Instant Demo Access (Direct Launch)</span>
+            </button>
+          </form>
+
+          <div class="login-footer-links">
+            <a href="javascript:void(0)">Create Account</a>
+            <span>•</span>
+            <a href="javascript:void(0)">Forgot Password?</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: LIVE SATQUERY AI STUDIO (PRE-BUILT INTERACTIVE DASHBOARD) -->
+  <div id="view-studio" class="page-view">
+    
+    <!-- Studio Top Navigation & Session Bar -->
+    <div class="studio-top-nav-bar">
+      <div class="studio-nav-left">
+        <button class="btn-studio-back-home" id="btn-studio-back-home" onclick="window.navigateTo('home')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Portal</span>
+        </button>
+        <div class="studio-session-badge">
+          <span class="pulse-green"></span>
+          <span>OPERATOR SESSION: ACTIVE (ZeroGPU Cloud Connected)</span>
+        </div>
+      </div>
+      <div class="studio-nav-right">
+        <button class="btn-studio-logout" id="btn-studio-logout" onclick="window.navigateTo('login')">
+          <span>🔒 Logout</span>
+        </button>
+      </div>
+    </div>
+
+  <div class="app-layout">
+    <!-- Studio Header Navigation -->
+    <header class="studio-header">
+      <div class="brand-cluster">
+        <div class="brand-logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" stroke="url(#logo-grad-1)"/>
+            <polyline points="2 17 12 22 22 17" stroke="url(#logo-grad-2)"/>
+            <polyline points="2 12 12 17 22 12" stroke="url(#logo-grad-1)"/>
+            <defs>
+              <linearGradient id="logo-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA" />
+                <stop offset="100%" stop-color="#A78BFA" />
+              </linearGradient>
+              <linearGradient id="logo-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F472B6" />
+                <stop offset="100%" stop-color="#6366F1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">SatQuery <span class="gradient-text">AI</span> <span class="badge-vlm">AGENTIC EO</span></span>
+          <span class="brand-subtitle">Autonomous Earth Observation & Multimodal VLM Pipeline</span>
+        </div>
+      </div>
+
+      <!-- Live Orchestrator Telemetry Status Capsule -->
+      <div class="orchestrator-status">
+        <span class="status-pulse-dot"></span>
+        <span class="status-label">EARTHMIND-4B & TEOCHAT ACTIVE (ZeroGPU)</span>
+      </div>
+    </header>
+
+    <!-- Main Dynamic 2-Column Studio Grid -->
+    <main class="studio-workspace">
+      
+      <!-- LEFT COLUMN: Multimodal Input & Agentic Controller -->
+      <section class="panel-input-column">
+        
+        <!-- STEP 1: Dynamic Modality & Image Count Selection -->
+        <div class="studio-card step-card" data-tilt>
+          <div class="card-header">
+            <div class="step-badge">STEP 1</div>
+            <h2 class="card-title">Select Analysis <span class="gradient-text">Configuration</span></h2>
+          </div>
+          <p class="card-desc">Select Single Image (Optical/Multispectral/SAR), Bi-Temporal (T1 + T2), or Optical + SAR Co-Registered Fusion.</p>
+          
+          <div class="mode-selector-grid">
+            <button class="mode-select-btn active" id="btn-mode-single" data-mode="single">
+              <div class="mode-icon">🛰️</div>
+              <div class="mode-info">
+                <span class="mode-name">Single Image</span>
+                <span class="mode-tag">1 .tif: Optical • Multi • SAR</span>
+              </div>
+              <div class="mode-indicator"></div>
+            </button>
+            <button class="mode-select-btn" id="btn-mode-bitemporal" data-mode="bitemporal">
+              <div class="mode-icon">🛰️⏱️</div>
+              <div class="mode-info">
+                <span class="mode-name">Bi-Temporal</span>
+                <span class="mode-tag">2 .tif: T1 (Pre) + T2 (Post)</span>
+              </div>
+              <div class="mode-indicator"></div>
+            </button>
+            <button class="mode-select-btn" id="btn-mode-opticalsar" data-mode="optical_sar">
+              <div class="mode-icon">🛰️⚡</div>
+              <div class="mode-info">
+                <span class="mode-name">Optical + SAR</span>
+                <span class="mode-tag">2 .tif: Optical + SAR Radar</span>
+              </div>
+              <div class="mode-indicator"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Satellite Image Upload Zone (Dynamic 1 or 2 slots) -->
+        <div class="studio-card step-card" data-tilt>
+          <div class="card-header">
+            <div class="step-badge">STEP 2</div>
+            <h2 class="card-title" id="upload-section-title">Satellite <span class="gradient-text">Observation Upload</span></h2>
+            <span class="upload-badge-spec" id="upload-badge-spec">Single Image Mode (.tif, .png, .jpg)</span>
+          </div>
+
+          <!-- Production Input Policy Banner -->
+          <div class="input-policy-banner" style="background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 4px;">
+            <div style="color: #38bdf8; font-weight: 600;">🛰️ Supported Inputs: Satellite GeoTIFF / TIFF (.tif, .tiff), PNG (.png), and JPEG (.jpg, .jpeg)</div>
+            <div style="color: #94a3b8; font-size: 0.78rem;">🔒 Raw multi-spectral & standard raster sources are preserved untouched for analysis. Visualization previews are derived dynamically.</div>
+          </div>
+
+          <!-- Dynamic Upload Containers -->
+          <div class="upload-slots-container" id="upload-slots-container" data-view="single">
+            
+            <!-- SLOT 1: Primary Satellite Image (Always Visible) -->
+            <div class="upload-slot slot-primary" id="slot-primary">
+              <div class="slot-header-bar">
+                <span class="slot-tag" id="slot-primary-label">Primary Satellite Image (.tif, .png, .jpg)</span>
+                <button class="btn-clear-slot" id="btn-clear-primary" title="Clear Image">×</button>
+              </div>
+              <div class="drop-zone" id="drop-zone-primary">
+                <input type="file" id="file-input-primary" accept=".tif,.tiff,.jpg,.jpeg,.png,image/tiff,image/jpeg,image/png,application/octet-stream" class="file-input-hidden" />
+                <div class="drop-placeholder" id="placeholder-primary">
+                  <div class="upload-art-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/>
+                      <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                  </div>
+                  <span class="drop-cta-text">Drag & drop <strong>.tif / .png / .jpg image</strong></span>
+                  <span class="drop-sub-text">or <span class="highlight-browse">browse filesystem</span></span>
+                </div>
+                <div class="preview-wrapper" id="preview-wrapper-primary" style="display: none;">
+                  <img id="img-preview-primary" class="preview-img-fixed" alt="Satellite Scene Preview" />
+                  <div class="preview-overlay-info">
+                    <span class="overlay-tag" id="preview-tag-primary">Input Channel A</span>
+                    <span class="overlay-status" id="preview-status-primary">LOADED</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Slot 1 Metadata Inspection Card -->
+              <div class="geotiff-meta-card" id="meta-card-primary" style="display: none;">
+                <div style="font-weight: 700; color: #38bdf8; display: flex; align-items: center; justify-content: space-between;">
+                  <span id="meta-primary-filename">scene.tif</span>
+                  <span id="meta-primary-badge" style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(34,197,94,0.18); color: #4ade80;">✓ Valid GeoTIFF</span>
+                </div>
+                <div class="geotiff-meta-grid">
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Format:</span><span class="geotiff-meta-val" id="meta-primary-format">GeoTIFF</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Modality:</span><span class="geotiff-meta-val" id="meta-primary-modality">Optical</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Bands:</span><span class="geotiff-meta-val" id="meta-primary-bands">4</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Dimensions:</span><span class="geotiff-meta-val" id="meta-primary-size">2048 × 2048</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">CRS:</span><span class="geotiff-meta-val" id="meta-primary-crs">EPSG:32643</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Resolution:</span><span class="geotiff-meta-val" id="meta-primary-res">10.0 m</span></div>
+                </div>
+                <div class="geotiff-preview-notice">
+                  ℹ️ Visualization Preview — Original source preserved for analysis
+                </div>
+              </div>
+            </div>
+
+            <!-- SLOT 2: Secondary Satellite Image (Shown in 2-Image Modes) -->
+            <div class="upload-slot slot-secondary" id="slot-secondary" style="display: none;">
+              <div class="slot-header-bar">
+                <span class="slot-tag" id="slot-secondary-label">Secondary Satellite Image (.tif, .png, .jpg)</span>
+                <button class="btn-clear-slot" id="btn-clear-secondary" title="Clear Image">×</button>
+              </div>
+              <div class="drop-zone" id="drop-zone-secondary">
+                <input type="file" id="file-input-secondary" accept=".tif,.tiff,.jpg,.jpeg,.png,image/tiff,image/jpeg,image/png,application/octet-stream" class="file-input-hidden" />
+                <div class="drop-placeholder" id="placeholder-secondary">
+                  <div class="upload-art-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                  </div>
+                  <span class="drop-cta-text" id="placeholder-secondary-title">Drop <strong>Second Image (.tif, .png, .jpg)</strong></span>
+                  <span class="drop-sub-text" id="placeholder-secondary-sub">Required for Pair Analysis</span>
+                </div>
+                <div class="preview-wrapper" id="preview-wrapper-secondary" style="display: none;">
+                  <img id="img-preview-secondary" class="preview-img-fixed" alt="Secondary Scene Preview" />
+                  <div class="preview-overlay-info">
+                    <span class="overlay-tag" id="preview-tag-secondary">Input Channel B</span>
+                    <span class="overlay-status" id="preview-status-secondary">LOADED</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Slot 2 Metadata Inspection Card -->
+              <div class="geotiff-meta-card" id="meta-card-secondary" style="display: none;">
+                <div style="font-weight: 700; color: #38bdf8; display: flex; align-items: center; justify-content: space-between;">
+                  <span id="meta-secondary-filename">scene2.tif</span>
+                  <span id="meta-secondary-badge" style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(34,197,94,0.18); color: #4ade80;">✓ Valid GeoTIFF</span>
+                </div>
+                <div class="geotiff-meta-grid">
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Format:</span><span class="geotiff-meta-val" id="meta-secondary-format">GeoTIFF</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Modality:</span><span class="geotiff-meta-val" id="meta-secondary-modality">SAR</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Bands:</span><span class="geotiff-meta-val" id="meta-secondary-bands">2</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Dimensions:</span><span class="geotiff-meta-val" id="meta-secondary-size">2048 × 2048</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">CRS:</span><span class="geotiff-meta-val" id="meta-secondary-crs">EPSG:32643</span></div>
+                  <div class="geotiff-meta-item"><span class="geotiff-meta-label">Resolution:</span><span class="geotiff-meta-val" id="meta-secondary-res">10.0 m</span></div>
+                </div>
+                <div class="geotiff-preview-notice">
+                  ℹ️ Visualization Preview — Original TIFF preserved for analysis
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Pair Compatibility Status HUD -->
+          <div class="pair-compat-hud compat-pending" id="pair-compat-hud" style="display: none;">
+            <div id="pair-compat-title" style="font-weight: 600;">Pair Verification Pending</div>
+            <div id="pair-compat-desc" style="font-size: 0.78rem;">Upload both .tif images to verify spatial and CRS alignment.</div>
+          </div>
+
+          <!-- Quick Real Satellite GeoTIFF Loader -->
+          <div class="sample-geotiff-row" style="margin-top: 10px; display: flex; gap: 8px; align-items: center; justify-content: flex-end;">
+            <button type="button" class="btn-load-sample-geotiff" id="btn-load-sample-geotiff" style="background: rgba(0, 216, 255, 0.12); border: 1px solid rgba(0, 216, 255, 0.4); color: #00f0ff; padding: 6px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.2s;">
+              🛰️ 1-Click Load Real Sentinel-2 GeoTIFF (.tif)
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Natural Language Query & Prompt Input -->
+        <div class="studio-card step-card" data-tilt>
+          <div class="card-header">
+            <div class="step-badge">STEP 3</div>
+            <h2 class="card-title">Query <span class="gradient-text">Understanding & Prompt</span></h2>
+          </div>
+          
+          <div class="query-box-wrapper">
+            <textarea id="query-input" class="query-textarea" rows="3" placeholder="Enter your natural language query..."></textarea>
+            <div class="query-actions-bar">
+              <span class="token-estimate" id="token-counter">Prompt Tokens: 0</span>
+              <span class="query-guidance">Direct Hugging Face ZeroGPU Execution</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Task Chips Based on Mode -->
+          <div class="quick-chips-bar" id="quick-chips-container">
+            <!-- Dynamically populated chips -->
+          </div>
+        </div>
+
+        <!-- AGENTIC CONTROLLER // METADATA RECOGNITION HUD (Positioned directly below query) -->
+        <div class="studio-card hud-card" id="agentic-hud" data-tilt>
+          <div class="hud-header">
+            <div class="hud-title-cluster">
+              <span class="hud-scanner-glow"></span>
+              <span class="hud-title">AGENTIC CONTROLLER // METADATA RECOGNITION</span>
+            </div>
+            <span class="hud-state-badge" id="hud-state">READY FOR INGESTION</span>
+          </div>
+          
+          <div class="hud-metrics-grid">
+            <div class="hud-metric-cell">
+              <span class="cell-label">CRS / PROJECTION</span>
+              <span class="cell-value" id="hud-crs">EPSG:4326 (WGS84)</span>
+            </div>
+            <div class="hud-metric-cell">
+              <span class="cell-label">GROUND RESOLUTION</span>
+              <span class="cell-value" id="hud-gsd">0.50 m / pixel</span>
+            </div>
+            <div class="hud-metric-cell">
+              <span class="cell-label">SPECTRAL RADIANCE</span>
+              <span class="cell-value text-cyan" id="hud-radiance">12-Bit Multispectral</span>
+            </div>
+            <div class="hud-metric-cell">
+              <span class="cell-label">MODALITY DETECTED</span>
+              <span class="cell-value text-magenta" id="hud-sensor">Single Scene Optical</span>
+            </div>
+            <div class="hud-metric-cell">
+              <span class="cell-label">TARGET SPECIALIST</span>
+              <span class="cell-value text-emerald" id="hud-specialist">EarthMind-4B (HF Cloud)</span>
+            </div>
+            <div class="hud-metric-cell">
+              <span class="cell-label">VALIDATION STATUS</span>
+              <span class="cell-value text-amber" id="hud-georef">Geo-Validated</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXECUTE AGENTIC PIPELINE BUTTON (WITH CONTINUOUS TEXTURE SHINING ANIMATION) -->
+        <div class="execute-action-row">
+          <button class="btn-execute-pipeline" id="btn-run-pipeline">
+            <span class="btn-bg-glow"></span>
+            <span class="btn-content">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>EXECUTE AGENTIC SPECIALIST PIPELINE</span>
+            </span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Clean Photorealistic 3D Earth Globe OR Output Window -->
+      <section class="panel-output-column">
+        
+        <!-- IDLE STATE: High-Tech Video Walkthrough Player (Continuous Loop) -->
+        <div class="studio-card video-stage-card" id="video-showcase-container" style="border: 2px solid rgba(168, 85, 247, 0.65) !important; box-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.35), inset 0 0 25px rgba(168, 85, 247, 0.12) !important; background: radial-gradient(ellipse at top right, rgba(147, 51, 234, 0.22), rgba(15, 12, 32, 0.96)) !important; border-radius: 20px !important;">
+          <div class="video-card-header">
+            <div class="video-badge-cluster">
+              <span class="telemetry-live-dot"></span>
+              <span class="video-badge-title">AGENTIC WORKFLOW <span class="gradient-text">MOTION DEMO</span></span>
+              <span class="video-preview-pill">
+                <span class="live-rec-dot"></span>
+                <span>DEMO PREVIEW</span>
+              </span>
+            </div>
+            <div class="video-status-chip">
+              <span class="status-pulse-dot" style="background: #a855f7; box-shadow: 0 0 8px #a855f7;"></span>
+              <span>CONTINUOUS 10S LOOP</span>
+            </div>
+          </div>
+
+          <!-- Video Player Wrapper with Glowing Cyber Monitor Bezel -->
+          <div class="video-player-holder" id="video-player-holder" style="border: 2px solid rgba(192, 132, 252, 0.7) !important; box-shadow: 0 0 30px rgba(168, 85, 247, 0.35), 0 0 12px rgba(192, 132, 252, 0.25), inset 0 0 35px rgba(0, 0, 0, 0.95) !important; border-radius: 14px !important; background: rgba(12, 10, 24, 0.92) !important;">
+            <video 
+              id="studio-workflow-video" 
+              class="studio-loop-video" 
+              autoplay 
+              loop 
+              muted 
+              playsinline 
+              preload="auto"
+              style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain !important; display: block;">
+              <source src="assets/videos/demo_workflow.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <!-- High-Tech Monitor Bezel Reticle Brackets -->
+            <div class="video-reticle reticle-tl"></div>
+            <div class="video-reticle reticle-tr"></div>
+            <div class="video-reticle reticle-bl"></div>
+            <div class="video-reticle reticle-br"></div>
+          </div>
+
+          <!-- Video Bottom Info Bar (Endless Loop Mode) -->
+          <div class="video-footer-bar">
+            <div class="video-footer-left">
+              <div class="video-loop-pill">
+                <span class="loop-indicator-icon">🔄</span>
+                <span>ENDLESS CONTINUOUS LOOP</span>
+              </div>
+            </div>
+            <div class="video-footer-right">
+              <div class="feed-badge">
+                <span class="feed-pulse"></span>
+                <span>SatQuery AI: Input ➔ VLM Reasoning ➔ Grounded Synthesis Pipeline</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULT STATE: SatQuery AI High-Tech Multi-Panel Dashboard (Exact Reference Match) -->
+        <div class="studio-card output-window-card" id="output-window-container" style="display: none;">
+          
+          <!-- Top Control Header Bar -->
+          <div class="output-header-bar">
+            <div class="output-title-cluster">
+              <span class="output-status-pill">AGENTIC MISSION COMPLETE</span>
+              <h2 class="output-main-heading" id="output-task-heading">EarthMind-4B / TEOChat Remote Sensing Intelligence</h2>
+            </div>
+            <div class="output-meta-chips">
+              <span class="chip-tech" id="output-model-chip">Specialist: EarthMind-4B / TEOChat</span>
+              <span class="chip-latency" id="output-latency-chip">⚡ 280 ms</span>
+              <button class="btn-toggle-expand" id="btn-toggle-expand" title="Maximize Dashboard View">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                </svg>
+                <span id="expand-btn-text">Maximize</span>
+              </button>
+              <button class="btn-close-output" id="btn-close-output" title="Close Result View">✕</button>
+            </div>
+          </div>
+
+          <!-- 6-Panel Cyber Grid matching Reference Image -->
+          <div class="result-dashboard-grid">
+
+            <!-- 1. TOP LEFT BOX: Operational Session & Query Details -->
+            <div class="res-panel-box box-top-left" id="panel-session-box">
+              <div class="panel-box-header">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon">🛰️</span>
+                  <div>
+                    <h4 class="panel-title">Operational Session</h4>
+                    <span class="panel-subtitle">Specialist Intelligence Parameters</span>
+                  </div>
+                </div>
+                <span class="panel-badge-live">ACTIVE</span>
+              </div>
+              <div class="session-info-content">
+                <div class="session-meta-row">
+                  <span class="sm-label">MISSION TARGET</span>
+                  <span class="sm-value text-cyan" id="res-session-target">Bi-Temporal Alteration & Change Analysis</span>
+                </div>
+                <div class="session-meta-row">
+                  <span class="sm-label">INPUT QUERY</span>
+                  <span class="sm-value sm-query-text" id="res-session-query">What is the type of infrastructure and terrain visible in this satellite scene?</span>
+                </div>
+                <div class="session-meta-row">
+                  <span class="sm-label">SPECIALIST MODEL</span>
+                  <span class="sm-value text-magenta" id="res-session-model">TEOChat / EarthMind-4B</span>
+                </div>
+                <div class="session-meta-row">
+                  <span class="sm-label">INPUT SOURCE</span>
+                  <span class="sm-value text-emerald" id="res-session-source">Uploaded Satellite Scene</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. TOP MIDDLE BOX: Main Satellite / Evidence Image Showcase -->
+            <div class="res-panel-box box-top-mid" id="panel-image-box">
+              <div class="panel-box-header">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon">🗺️</span>
+                  <div>
+                    <h4 class="panel-title">Satellite Scene & Spatial Evidence</h4>
+                    <span class="panel-subtitle" id="stage-panel-subtitle">Satellite Scene Evidence Stage</span>
+                  </div>
+                </div>
+                <div class="image-stage-actions">
+                  <span class="stage-coord-pill" id="stage-coord-pill" style="display: none;"></span>
+                  <div class="viewer-zoom-toolbar" id="viewer-zoom-toolbar">
+                    <button type="button" class="btn-zoom" id="btn-zoom-out" title="Zoom Out (or scroll down)">−</button>
+                    <span class="zoom-level-badge" id="zoom-level-badge">100%</span>
+                    <button type="button" class="btn-zoom" id="btn-zoom-in" title="Zoom In (or scroll up)">+</button>
+                    <button type="button" class="btn-zoom btn-zoom-fit" id="btn-zoom-fit" title="Reset Zoom / Fit Scene">Fit</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Single Image Evidence Container with Dynamic Bounding Boxes -->
+              <div class="evidence-viewer-single" id="evidence-viewer-single">
+                <div class="evidence-canvas-container" id="single-canvas-container">
+                  <img id="evidence-img-single" class="evidence-base-img" alt="Uploaded Satellite Input" />
+                  <div class="bounding-boxes-layer" id="bounding-boxes-layer"></div>
+                  <!-- Reticle Crosshair in Center -->
+                  <div class="map-crosshair-center">
+                    <div class="crosshair-h"></div>
+                    <div class="crosshair-v"></div>
+                    <div class="crosshair-dot"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bi-Temporal / Optical-SAR Curtain Swipe Stage -->
+              <div class="evidence-viewer-bitemporal" id="evidence-viewer-bitemporal" style="display: none;">
+                <div class="curtain-stage" id="curtain-stage">
+                  <div class="curtain-layer layer-after">
+                    <img id="curtain-img-after" class="curtain-img" alt="Image 2 / Target / SAR" />
+                    <div class="curtain-badge badge-after" id="badge-curtain-after">IMAGE 2 (T2 / SAR)</div>
+                  </div>
+                  <div class="curtain-layer layer-before" id="curtain-layer-before">
+                    <img id="curtain-img-before" class="curtain-img" alt="Image 1 / Baseline / Optical" />
+                    <div class="curtain-badge badge-before" id="badge-curtain-before">IMAGE 1 (T1 / OPTICAL)</div>
+                  </div>
+                  <div class="curtain-divider" id="curtain-divider">
+                    <div class="curtain-handle">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"/>
+                        <polyline points="9 18 3 12 9 6"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="curtain-info-bar">
+                  <span id="curtain-label-left">◀ Image 1 (Optical / T1)</span>
+                  <span class="curtain-slider-pct" id="curtain-pct">Curtain Split: 50%</span>
+                  <span id="curtain-label-right">Image 2 (SAR / T2) ▶</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. TOP RIGHT BOX: Spatial Information & Metadata Table -->
+            <div class="res-panel-box box-top-right" id="panel-metadata-box">
+              <div class="panel-box-header">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon">📊</span>
+                  <div>
+                    <h4 class="panel-title">Spatial Info & Metadata</h4>
+                    <span class="panel-subtitle">Georeferenced Attributes Table</span>
+                  </div>
+                </div>
+                <span class="meta-tag-crs" id="panel-meta-tag-crs">CRS Pending</span>
+              </div>
+              
+              <div class="metadata-table-container">
+                <table class="cyber-metadata-table">
+                  <tbody>
+                    <tr>
+                      <td class="meta-lbl">CRS Reference</td>
+                      <td class="meta-val text-cyan" id="meta-crs">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Ground Sampling (GSD)</td>
+                      <td class="meta-val text-emerald" id="meta-gsd">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Sensor & Platform</td>
+                      <td class="meta-val text-violet" id="meta-sensor">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Bounding Extents</td>
+                      <td class="meta-val font-mono" id="meta-bounds">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Spectral Bands Active</td>
+                      <td class="meta-val text-amber" id="meta-bands">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Radiometric Depth</td>
+                      <td class="meta-val font-mono" id="meta-depth">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Quality / Status</td>
+                      <td class="meta-val text-emerald" id="meta-cloud">--</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-lbl">Observation / SHA-256</td>
+                      <td class="meta-val font-mono" id="meta-sun">--</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 4. BOTTOM LEFT BOX: Result Workflow & Models Used Path -->
+            <div class="res-panel-box box-bottom-left" id="panel-workflow-box">
+              <div class="panel-box-header">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon">⚙️</span>
+                  <div>
+                    <h4 class="panel-title">AGENTIC CONTROLLER // PIPELINE</h4>
+                    <span class="panel-subtitle">Executed Model Intelligence & Routing Path</span>
+                  </div>
+                </div>
+                <span class="badge-audit-trace">AUDIT TRACE</span>
+              </div>
+
+              <div class="workflow-tree-container" id="workflow-tree-content">
+                <!-- Dynamic Model Routing Path & Stages -->
+                <div class="tree-node active-node">
+                  <div class="tree-node-bullet"></div>
+                  <div class="tree-node-body">
+                    <div class="tree-node-title">1. Multimodal Tensor Ingestion</div>
+                    <div class="tree-node-desc">GeoTIFF/RGB validated • 0 null pixels • Radiometry verified</div>
+                  </div>
+                </div>
+                <div class="tree-line"></div>
+                <div class="tree-node active-node">
+                  <div class="tree-node-bullet"></div>
+                  <div class="tree-node-body">
+                    <div class="tree-node-title">2. Intent Router & Capability Dispatcher</div>
+                    <div class="tree-node-desc" id="wf-intent-desc">Auto-matched: single_image_remote_sensing_vqa</div>
+                  </div>
+                </div>
+                <div class="tree-line"></div>
+                <div class="tree-node active-node highlight-model">
+                  <div class="tree-node-bullet bullet-model"></div>
+                  <div class="tree-node-body">
+                    <div class="tree-node-title text-violet" id="wf-model-name">3. Specialist Model: EarthMind-4B / TEOChat</div>
+                    <div class="tree-node-desc" id="wf-model-desc">Hugging Face ZeroGPU cloud worker (Multi-Modal RS Specialist)</div>
+                  </div>
+                </div>
+                <div class="tree-line"></div>
+                <div class="tree-node active-node">
+                  <div class="tree-node-bullet"></div>
+                  <div class="tree-node-body">
+                    <div class="tree-node-title">4. Spatial Grounding & Reticle Synthesis</div>
+                    <div class="tree-node-desc">Bounding boxes extracted: [ymin, xmin, ymax, xmax] coordinates</div>
+                  </div>
+                </div>
+                <div class="tree-line"></div>
+                <div class="tree-node active-node">
+                  <div class="tree-node-bullet bullet-done"></div>
+                  <div class="tree-node-body">
+                    <div class="tree-node-title text-emerald">5. Output Delivery (Zero-Fallback Execution)</div>
+                    <div class="tree-node-desc">Final synthesis synthesized to dashboard</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. BOTTOM MIDDLE BOX: Natural Language Query Result -->
+            <div class="res-panel-box box-bottom-mid" id="panel-nlresult-box">
+              <div class="panel-box-header">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon">📝</span>
+                  <div>
+                    <h4 class="panel-title">Natural Language Query Result</h4>
+                    <span class="panel-subtitle">Synthesized Intelligence & Grounded Observations</span>
+                  </div>
+                </div>
+                <span class="badge-verified-nl">VERIFIED SYNTHESIS</span>
+              </div>
+
+              <div class="nl-result-body" id="synthesis-text">
+                <!-- Dynamic text populated by app.js -->
+              </div>
+            </div>
+
+            <!-- 6. BOTTOM RIGHT BOX: Confidence Score & Explainability (Reason for Incomplete Score) -->
+            <div class="res-panel-box box-bottom-right" id="panel-confidence-box">
+              <div class="panel-box-header">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon">🎯</span>
+                  <div>
+                    <h4 class="panel-title">Calibrated Confidence Score</h4>
+                    <span class="panel-subtitle">Scientific Reliability & Deficiency Audit</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Main Gauge & Score Row -->
+              <div class="confidence-gauge-summary">
+                <div class="gauge-dial-wrap">
+                  <div class="gauge-ring" id="confidence-ring">
+                    <span class="gauge-number" id="metric-confidence">89.4%</span>
+                  </div>
+                </div>
+                <div class="gauge-legend">
+                  <div class="gl-item"><span class="gl-dot bg-cyan"></span><span>Model Certainty: <strong>92.1%</strong></span></div>
+                  <div class="gl-item"><span class="gl-dot bg-magenta"></span><span>Spectral Radiance SNR: <strong id="metric-snr">38.2 dB</strong></span></div>
+                  <div class="gl-item"><span class="gl-dot bg-emerald"></span><span>Spatial Extent: <strong id="metric-extent">Localized</strong></span></div>
+                </div>
+              </div>
+
+              <!-- Deficiency / Reason for Incomplete Confidence Section -->
+              <div class="confidence-gap-container">
+                <div class="gap-header">
+                  <span class="gap-icon">⚠️</span>
+                  <span class="gap-title">FACTORS PREVENTING 100% SCORE (DEFICIENCY ANALYSIS):</span>
+                </div>
+                <ul class="gap-reasons-list" id="confidence-gap-list">
+                  <li class="gap-item">
+                    <span class="gap-penalty">-4.8%</span>
+                    <span class="gap-desc"><strong>Spectral Limitation:</strong> Single RGB modality provided instead of 12-channel Sentinel Optical+SAR tensor.</span>
+                  </li>
+                  <li class="gap-item">
+                    <span class="gap-penalty">-3.2%</span>
+                    <span class="gap-desc"><strong>Sub-pixel Shadow Variance:</strong> Building cast shadows create 3.2% edge uncertainty in localized sector.</span>
+                  </li>
+                  <li class="gap-item">
+                    <span class="gap-penalty">-2.6%</span>
+                    <span class="gap-desc"><strong>Atmospheric Optical Scatter:</strong> Minor Rayleigh aerosol optical thickness (AOT ~0.14) detected.</span>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Action Export Buttons -->
+          <div class="output-actions-footer" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-report-download btn-pdf-export" id="btn-export-pdf" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(168, 85, 247, 0.35)); border-color: rgba(168, 85, 247, 0.6); box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);">
+              <span>📄 Download Intelligence Report (.PDF)</span>
+            </button>
+            <button class="btn-report-download" id="btn-export-report">
+              <span>📥 Export Intelligence Report (.JSON)</span>
+            </button>
+            <button class="btn-report-download" id="btn-export-mask" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4);">
+              <span>🗺️ Export GeoTIFF Mask (.TIF)</span>
+            </button>
+            <button class="btn-new-query" id="btn-new-query">
+              <span>🔄 Run New Query</span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+  </div> <!-- /#view-studio -->
+
+  <!-- MANUS.IM LIVE AGENT EXECUTION STREAM OVERLAY (STUDIO QUALITY MODAL) -->
+  <div class="agent-stream-overlay" id="agent-stream-modal" style="display: none;">
+    <div class="stream-modal-card" data-tilt>
+      <div class="stream-modal-header">
+        <div class="stream-title-group">
+          <div class="stream-radar-pulse"></div>
+          <div>
+            <h3 class="stream-title">SATQUERY AGENTIC ORCHESTRATION PIPELINE</h3>
+            <span class="stream-subtitle">Real-time Multimodal Query Routing & Task Execution</span>
+          </div>
+        </div>
+        <span class="stream-live-badge">LIVE TRACE</span>
+      </div>
+
+      <!-- Flowchart Visual Progress Graph -->
+      <div class="flowchart-trace-container">
+        <div class="trace-step-node" id="node-1">
+          <div class="node-icon">🛰️</div>
+          <div class="node-label">Multimodal Data Input & Validation</div>
+          <div class="node-status" id="node-status-1">Validating...</div>
+        </div>
+        <div class="trace-arrow" id="arrow-1">➔</div>
+
+        <div class="trace-step-node" id="node-2">
+          <div class="node-icon">🧠</div>
+          <div class="node-label">Query Understanding & Task Routing</div>
+          <div class="node-status" id="node-status-2">Pending...</div>
+        </div>
+        <div class="trace-arrow" id="arrow-2">➔</div>
+
+        <div class="trace-step-node" id="node-3">
+          <div class="node-icon">⚡</div>
+          <div class="node-label">Agentic Specialist Analysis</div>
+          <div class="node-status" id="node-status-3">Pending...</div>
+        </div>
+        <div class="trace-arrow" id="arrow-3">➔</div>
+
+        <div class="trace-step-node" id="node-4">
+          <div class="node-icon">📝</div>
+          <div class="node-label">Evidence & Output Synthesis</div>
+          <div class="node-status" id="node-status-4">Pending...</div>
+        </div>
+      </div>
+
+      <!-- Live Terminal Log Feed -->
+      <div class="stream-terminal-feed">
+        <div class="feed-header">
+          <span class="feed-dot red"></span>
+          <span class="feed-dot yellow"></span>
+          <span class="feed-dot green"></span>
+          <span class="feed-title">ORCHESTRATOR EXECUTION TRACE LOG</span>
+        </div>
+        <div class="feed-content" id="feed-log-terminal">
+          <!-- Live log lines generated dynamically -->
+        </div>
+      </div>
+
+      <div class="stream-progress-bar-track">
+        <div class="stream-progress-fill" id="stream-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App with cache-busting -->
+  <script src="js/app.js?v=2026_clean_v20"></script>
 </body>
 </html>

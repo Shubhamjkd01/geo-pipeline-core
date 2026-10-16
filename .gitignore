@@ -28,3 +28,13 @@ deploy_hf/_tmp_geochat_clone/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Logs & Temporary debug files
+*.log
+space_logs.txt
+space_runtime_err.txt
+space_runtime_err_full.txt
+
+# Local storage and runtime uploads
+storage/
+

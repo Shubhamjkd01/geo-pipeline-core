@@ -53,12 +53,12 @@ class IntentClassifier:
         # 2. Modality-based heuristics
         upper_keys = {k.strip().upper() for k in images.keys()}
 
-        # A) Optical + SAR Spectral Bands Check (e.g. B02, VV, B08, etc.)
-        if len(RS_SPECTRAL_BANDS.intersection(upper_keys)) >= 2 or len(images) >= 6:
+        # A) Optical + SAR Spectral Bands & Multi-Sensor Check (S1+S2, SAR+Optical, B02..VV)
+        if ("S1" in upper_keys and "S2" in upper_keys) or ("SAR" in upper_keys and any(k in upper_keys for k in ["OPTICAL", "RGB", "IMAGE"])) or len(RS_SPECTRAL_BANDS.intersection(upper_keys)) >= 2 or len(images) >= 6:
             return (
                 "optical_sar_classification",
                 0.95,
-                "Multi-spectral / Optical+SAR band set detected in image inputs"
+                "Multi-spectral / Optical+SAR multi-sensor pair detected in image inputs"
             )
 
         # B) Explicit Dual observation temporal pair (T1/T2, before/after)
